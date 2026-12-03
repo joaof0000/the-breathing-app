@@ -1,0 +1,29 @@
+.weekly {
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--faint);
+  border-radius: 14px;
+  background: var(--card);
+}
+.weekly-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.25rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  margin-bottom: 0.6rem;
+}
+.weekly-days { display: flex; justify-content: space-between; margin-bottom: 0.8rem; }
+.weekly-day { display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--faint); }
+.weekly-day.done { color: var(--gold); }
+.weekly-day.today .weekly-dlabel { color: var(--text); font-weight: 600; }
+.weekly-day.future { opacity: 0.45; }
+.weekly-dot { font-size: 1.05rem; line-height: 1; }
+.weekly-dlabel { font-family: 'Poppins', sans-serif; font-size: 0.62rem; }
+.weekly-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 1rem; }
+.weekly-stat { display: flex; flex-direction: column; gap: 2px; }
+.weekly-stat b { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; font-weight: 500; color: var(--text); line-height: 1.1; }
+.weekly-stat b small { font-family: 'Poppins', sans-serif; font-size: 0.62rem; font-weight: 400; color: var(--dim); margin-left: 3px; }
+.weekly-stat span { font-family: 'Poppins', sans-serif; font-size: 0.62rem; color: var(--dim); }
+.weekly-empty { font-family: 'Newsreader', Georgia, serif; font-style: italic; color: var(--dim); font-size: 0.9rem; }
+.backup-btns { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.backup-msg { margin-top: 0.7rem; font-family: 'Poppins', sans-serif; font-size: 0.68rem; color: var(--gold); }

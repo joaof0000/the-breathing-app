@@ -264,6 +264,25 @@ export function useBackgroundAudio(getVolume: () => number) {
     stopAll();
   }, [stopAll]);
 
+  /** Gentle ending: fade the ambient layer out over `ms`, then stop. */
+  const fadeStop = useCallback((ms = 4000) => {
+    isPlayingRef.current = false;
+    const ac = acRef.current;
+    if (ac) {
+      const now = ac.currentTime;
+      nodesRef.current.forEach(n => {
+        if (n instanceof GainNode) {
+          try {
+            n.gain.cancelScheduledValues(now);
+            n.gain.setValueAtTime(n.gain.value, now);
+            n.gain.linearRampToValueAtTime(0, now + ms / 1000);
+          } catch { /* */ }
+        }
+      });
+    }
+    window.setTimeout(() => { if (!isPlayingRef.current) stopAll(); }, ms + 200);
+  }, [stopAll]);
+
   // Restart if config changes while playing
   useEffect(() => {
     if (isPlayingRef.current) {
@@ -283,6 +302,7 @@ export function useBackgroundAudio(getVolume: () => number) {
   return {
     play,
     stop,
+    fadeStop,
     enabled: config.enabled,
     setEnabled: (v: boolean) => setConfig({ enabled: v }),
     category: config.category,

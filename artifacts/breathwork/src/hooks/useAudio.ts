@@ -116,9 +116,10 @@ export function useAudio(getVolume: () => number) {
   }, [ensureAC, getVolume]);
 
   const doneTone = useCallback(() => {
-    tone(528, 2.5);
-    setTimeout(() => tone(396, 2), 400);
-    setTimeout(() => tone(639, 1.8), 800);
+    // Soft singing-bowl style close: low, slow, overlapping tones that ring out.
+    tone(396, 5, 0.9);
+    setTimeout(() => tone(528, 5, 0.75), 900);
+    setTimeout(() => tone(792, 4.5, 0.5), 1800);
   }, [tone]);
 
   const powerBreathTone = useCallback(() => {

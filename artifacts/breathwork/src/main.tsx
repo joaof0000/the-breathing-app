@@ -8,3 +8,10 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </ThemeProvider>
 );
+
+// Installable website (PWA): offline support. Not used inside the Android app.
+if ('serviceWorker' in navigator && import.meta.env.PROD && !(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => { /* ignore */ });
+  });
+}

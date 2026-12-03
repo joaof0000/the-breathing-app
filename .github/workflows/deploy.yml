@@ -45,6 +45,7 @@ jobs:
       - name: Build
         run: pnpm --filter @workspace/breathwork run build
         env:
+          VITE_COACH_URL: ${{ vars.VITE_COACH_URL }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
 
       - name: Upload artifact

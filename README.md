@@ -1,92 +1,44 @@
-# 🌬️ The Breathing App
+# Breathwork
 
-A sophisticated breathwork timer featuring 24 techniques, an animated breath ring, synthesized audio tones, session tracking, and a goal-based technique picker — all running entirely in your browser with no account required.
+A guided breathing app: 30+ techniques, voice cues, haptics, session tracking, weekly summary, backup/restore and an optional AI coach. Available in English, Português and Español.
 
-![Breathwork app screenshot](docs/screenshot.jpg)
+- **Website:** https://joaof0000.github.io/the-breathing-app/ (installable: browser menu → *Install app* / *Add to Home screen*)
+- **Android app (APK):** https://github.com/joaof0000/the-breathing-app/releases/download/android-latest/Breathwork.apk
+  Download on your phone, open it, and allow "install unknown apps" when asked. Updates install over the old version.
 
----
+## Project layout
 
-## Features
+```
+artifacts/breathwork   the app (React 18 + Vite + TypeScript) and its Android wrapper (Capacitor, in android/)
+worker/coach.js        optional AI coach backend (Cloudflare Worker)
+.github/workflows      deploy.yml (website → GitHub Pages) · android.yml (APK → GitHub Releases)
+```
 
-- **24 breathing techniques** — Wim Hof, Box Breathing, Bhramari, Kapalabhati, 4-7-8, Tummo, Nadi Shodhana, and many more
-- **15 goal categories** — Energy, Focus, Sleep, Calm, Anger, Trauma, Grief, Bleak, and more
-- **Animated breath ring** — SVG ring that fills during each phase, colour-coded by phase type
-- **Web Audio API** — synthesised tones for every phase, bee hum for Bhramari
-- **Session tracking** — day streak, total sessions, 90-day activity heatmap
-- **Session history** — with mood log and CSV export
-- **Favourites** — heart any technique for instant access
-- **Goal-based picker** — choose your intention, get the right technique + classical music suggestion
-- **Multilingual** — English, Portuguese, Spanish
-- **Gratitude moments** — optional pre-session reflection
-- **Quick-reference table** — maps everyday situations to ideal techniques
-- **Pure frontend** — no login, no server, all data stays in your browser
-
----
-
-## Running Locally
-
-### Prerequisites
-
-- [Node.js 24+](https://nodejs.org/)
-- [pnpm 9+](https://pnpm.io/installation)
-
-### Install dependencies
+## Commands
 
 ```bash
 pnpm install
+pnpm --filter @workspace/breathwork run dev       # dev server on :3000
+pnpm --filter @workspace/breathwork run build     # production build → artifacts/breathwork/dist/public
+pnpm run typecheck
 ```
 
-### Start the app
+Every push to `main` deploys the website and rebuilds the APK automatically.
 
-```bash
-pnpm --filter @workspace/breathwork run dev
-```
+## AI coach (optional)
 
-Then open [http://localhost:18595](http://localhost:18595) in your browser.
+The coach panel always gives on-device insights from your history (nothing leaves your phone). To enable the AI version, deploy the small Cloudflare Worker in `worker/`:
 
-### Other commands
+1. Cloudflare dashboard → **Workers & Pages → Create → Worker**, name it `breathwork-coach`, deploy, then **Edit code** and paste the contents of `worker/coach.js`. (Or from a terminal: `cd worker && npx wrangler deploy`.)
+2. Worker → **Settings → Variables and Secrets** → add a **secret** `ANTHROPIC_API_KEY` (your key from console.anthropic.com).
+   Optional variables: `COACH_MODEL` (default `claude-haiku-5-5`, cheap; `claude-opus-5-5` is the most capable but ~40x the cost), `COACH_ALLOWED_ORIGINS` (extra allowed sites, comma-separated).
+3. GitHub → Settings → Secrets and variables → Actions → **Variables** → add `VITE_COACH_URL` = your Worker URL (like `https://breathwork-coach.<you>.workers.dev`). Re-run the deploy so the site and APK pick it up.
 
-| Command | Description |
-|---|---|
-| `pnpm --filter @workspace/api-server run dev` | Start the API server (port 5000) |
-| `pnpm run typecheck` | Type-check all packages |
-| `pnpm run build` | Full build across all packages |
+Billing: the API is separate from any claude.ai plan. Add a small prepaid credit in the Anthropic console, turn off auto-reload and set a spending limit.
 
----
+What is sent: anonymous statistics (technique, minutes, mood, time of day) and your optional question. Never your name or notes. The key stays in the Worker.
 
-## Tech Stack
+## Notes
 
-| Layer | Technology |
-|---|---|
-| Frontend | React 18 + Vite 7 |
-| Language | TypeScript 5.9 |
-| Styling | Plain CSS (no Tailwind) |
-| Audio | Web Audio API (no external audio dependencies) |
-| State | `localStorage` (no backend required) |
-| Fonts | Cormorant Garamond + Newsreader |
-| Package manager | pnpm workspaces monorepo |
-
----
-
-## Project Structure
-
-```
-artifacts/
-  breathwork/        # Main React app (pure frontend)
-    src/
-      components/    # UI components (BreathRing, GoalScreen, SessionScreen, …)
-      data/          # Technique and goal definitions (24 techniques + 12-15 categories)
-      hooks/         # Audio engine, session storage, favourites
-      i18n/          # EN / PT / ES translations
-  api-server/        # Minimal Express server (health endpoint)
-```
-
----
-
-## Live App
-
-Deployed at [Replit](https://replit.com).
-
-## License
-
-MIT
+- The Android build is debug-signed with a fixed key so updates install over previous versions. It is not for Google Play as-is.
+- Removed the old Replit setup, the Expo mobile prototype and the UI sandbox; they remain in git history.

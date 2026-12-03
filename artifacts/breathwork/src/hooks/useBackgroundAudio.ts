@@ -264,6 +264,9 @@ export function useBackgroundAudio(getVolume: () => number) {
     stopAll();
   }, [stopAll]);
 
+  const pause = useCallback(() => { void acRef.current?.suspend(); }, []);
+  const resume = useCallback(() => { void acRef.current?.resume(); }, []);
+
   /** Gentle ending: fade the ambient layer out over `ms`, then stop. */
   const fadeStop = useCallback((ms = 4000) => {
     isPlayingRef.current = false;
@@ -303,6 +306,8 @@ export function useBackgroundAudio(getVolume: () => number) {
     play,
     stop,
     fadeStop,
+    pause,
+    resume,
     enabled: config.enabled,
     setEnabled: (v: boolean) => setConfig({ enabled: v }),
     category: config.category,

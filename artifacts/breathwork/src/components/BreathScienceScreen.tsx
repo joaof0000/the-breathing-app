@@ -1,4 +1,5 @@
 import type { Lang } from '../i18n/lang';
+import { useX } from '../i18n/extra';
 import { useLang } from '../i18n/LangContext';
 import './BreathScienceScreen.css';
 
@@ -391,14 +392,17 @@ const CONTENT: Record<Lang, Content> = {
 interface Props {
   onBack: () => void;
   onContinue?: () => void;
+  onSkip?: () => void;
 }
 
-export default function BreathScienceScreen({ onBack, onContinue }: Props) {
+export default function BreathScienceScreen({ onBack, onContinue, onSkip }: Props) {
   const { lang } = useLang();
+  const skip = useX().common.skip;
   const c = CONTENT[lang];
 
   return (
     <div className="bsci-page">
+      {onSkip && <button className="skip-intro" onClick={onSkip}>{skip} →</button>}
       <div className="bsci-wrap">
 
         <button className="bsci-back" onClick={onBack}>{c.back}</button>

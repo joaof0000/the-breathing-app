@@ -1,5 +1,6 @@
 import { useLang } from '../i18n/LangContext';
 import type { Lang } from '../i18n/lang';
+import { useX } from '../i18n/extra';
 import './BellyBreathingScreen.css';
 
 interface BellyContent {
@@ -84,14 +85,17 @@ const CONTENT: Record<Lang, BellyContent> = {
 
 interface Props {
   onContinue: () => void;
+  onSkip?: () => void;
 }
 
-export default function BellyBreathingScreen({ onContinue }: Props) {
+export default function BellyBreathingScreen({ onContinue, onSkip }: Props) {
   const { lang } = useLang();
+  const skip = useX().common.skip;
   const c = CONTENT[lang];
 
   return (
     <div className="belly">
+      {onSkip && <button className="skip-intro" onClick={onSkip}>{skip} →</button>}
       <div className="belly-inner">
 
         <h2 className="belly-title">{c.title}</h2>

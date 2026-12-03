@@ -59,3 +59,7 @@
   opacity: 0.45;
 }
 .nos.nos-closed .nos-label { color: var(--faint); }
+
+.nos-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.nos-cap { font-family: 'Poppins', sans-serif; font-size: 0.58rem; letter-spacing: 0.08em; color: var(--faint); }
+.nos-cap-on { color: var(--text); font-weight: 600; }

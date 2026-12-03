@@ -1,5 +1,7 @@
 .app {
+  box-sizing: border-box;
   min-height: 100dvh;
+  padding: var(--sat) var(--sar) var(--sab) var(--sal);
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -57,8 +59,8 @@
 /* ── Language toggle ── */
 .lang-toggle {
   position: fixed;
-  top: 14px;
-  right: 14px;
+  top: calc(14px + var(--sat));
+  right: calc(14px + var(--sar));
   z-index: 2000;
   display: flex;
   gap: 2px;
@@ -93,3 +95,9 @@
   background: rgba(229, 169, 60, 0.18);
   color: var(--gold);
 }
+
+/* Screens already fill the viewport; don't add the safe-area padding on top of that. */
+.app > div[class]:not(.grain):not(.glow):not(.lang-toggle):not(.sacred-geo) {
+  min-height: calc(100dvh - var(--sat) - var(--sab));
+}
+body.session-running .lang-toggle { display: none; }

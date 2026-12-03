@@ -681,3 +681,66 @@ h1 {
 
 .voice-vol-row { align-items: center; margin-bottom: 0; }
 .opt-voice-vol-label { font-size: 0.58rem; letter-spacing: 0.08em; }
+
+/* ── Settings behind a ⚙ button ── */
+.settings-toggle {
+  display: block;
+  margin: 0.6rem auto 0.4rem;
+  padding: 0.45rem 1.1rem;
+  background: transparent;
+  border: 1px solid var(--faint);
+  border-radius: 9999px;
+  color: var(--dim);
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.settings-toggle:hover { color: var(--text); border-color: var(--gold); }
+.settings-panel { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.4rem; }
+
+/* ── Nostril guidance ── */
+.nostril-hint { text-align: center; padding: 0.2rem 1.2rem 0.6rem; }
+.nostril-hint-main {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.25rem;
+  color: var(--gold);
+  letter-spacing: 0.03em;
+}
+.nostril-hint-sub { font-family: 'Poppins', sans-serif; font-size: 0.72rem; color: var(--dim); margin-top: 0.2rem; }
+
+/* ── Safety ── */
+.safety-banner {
+  margin: 0.4rem 1rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgba(212, 102, 58, 0.5);
+  border-radius: 10px;
+  background: rgba(212, 102, 58, 0.1);
+  color: var(--text);
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.72rem;
+  text-align: center;
+}
+.safety-overlay {
+  position: fixed; inset: 0; z-index: 9100;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(1rem + var(--sat)) 1rem calc(1rem + var(--sab));
+  background: rgba(28, 18, 10, 0.9);
+  backdrop-filter: blur(10px);
+}
+.safety-card {
+  max-width: 360px; width: 100%;
+  padding: 1.4rem 1.3rem;
+  background: #3A2618; border: 1px solid var(--gold); border-radius: 18px;
+  text-align: center; color: #F5EFE0;
+}
+.safety-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.5rem; color: #E5A93C; margin-bottom: 0.6rem; }
+.safety-card p { font-family: 'Poppins', sans-serif; font-size: 0.82rem; line-height: 1.55; margin: 0 0 1.1rem; opacity: 0.92; }
+.safety-ack {
+  display: block; width: 100%; padding: 0.75rem; border: none; border-radius: 9999px;
+  background: #E5A93C; color: #2C1F14; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+}
+.safety-cancel {
+  display: block; margin: 0.6rem auto 0; background: none; border: none;
+  color: #F5EFE0; opacity: 0.7; font-size: 0.8rem; cursor: pointer; padding: 0.4rem 1rem;
+}

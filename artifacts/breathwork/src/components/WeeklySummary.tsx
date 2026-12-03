@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { loadSessions, calcStreak, type SessionRecord } from '../hooks/useSessionStorage';
 import { TECH_LABELS } from '../data/techniques';
+import { useX } from '../i18n/extra';
 import './WeeklySummary.css';
 
 const MOODS = ['😔', '😐', '🙂', '😊', '🌟'];
-const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 function mondayOf(d: Date) {
   const x = new Date(d);
@@ -25,13 +25,13 @@ function stats(list: SessionRecord[]) {
   return { sessions: list.length, mins, top, mood };
 }
 
-function delta(now: number, prev: number, unit: string) {
-  const d = now - prev;
-  if (d === 0) return `same as last week`;
-  return `${d > 0 ? '▲' : '▼'} ${Math.abs(d)}${unit} vs last week`;
-}
-
 export default function WeeklySummary({ refreshKey }: { refreshKey: number }) {
+  const w = useX().weekly;
+  const delta = (nowV: number, prevV: number, unit: string) => {
+    const d = nowV - prevV;
+    if (d === 0) return w.same;
+    return w.vs(d > 0 ? '▲' : '▼', Math.abs(d), unit);
+  };
   const data = useMemo(() => {
     const all = loadSessions();
     const start = mondayOf(new Date());
@@ -53,34 +53,34 @@ export default function WeeklySummary({ refreshKey }: { refreshKey: number }) {
 
   return (
     <div className="weekly">
-      <div className="weekly-title">This week</div>
+      <div className="weekly-title">{w.title}</div>
       <div className="weekly-days">
         {days.map((d, i) => (
           <div key={d.key} className={`weekly-day${d.done ? ' done' : ''}${d.key === todayKey ? ' today' : ''}${d.future ? ' future' : ''}`}>
             <span className="weekly-dot">{d.done ? '●' : '○'}</span>
-            <span className="weekly-dlabel">{DAY_LABELS[i]}</span>
+            <span className="weekly-dlabel">{w.days[i]}</span>
           </div>
         ))}
       </div>
       {now.sessions === 0 ? (
-        <div className="weekly-empty">No sessions yet this week. Even two minutes counts.</div>
+        <div className="weekly-empty">{w.empty}</div>
       ) : (
         <div className="weekly-grid">
           <div className="weekly-stat">
-            <b>{now.mins}<small> min</small></b>
-            <span>{delta(now.mins, prev.mins, ' min')}</span>
+            <b>{now.mins}<small> {w.min}</small></b>
+            <span>{delta(now.mins, prev.mins, ' ' + w.min)}</span>
           </div>
           <div className="weekly-stat">
             <b>{now.sessions}</b>
             <span>{delta(now.sessions, prev.sessions, '')}</span>
           </div>
           <div className="weekly-stat">
-            <b>{streak}<small> day streak</small></b>
-            <span>{now.top ? `Most used: ${TECH_LABELS[now.top] || now.top}` : ''}</span>
+            <b>{streak}<small> {w.dayStreak}</small></b>
+            <span>{now.top ? w.mostUsed(TECH_LABELS[now.top] || now.top) : ''}</span>
           </div>
           <div className="weekly-stat">
             <b>{now.mood ? MOODS[Math.round(now.mood) - 1] : '—'}</b>
-            <span>{now.mood ? `Average mood after (${now.mood.toFixed(1)}/5)` : 'Rate your mood after a session'}</span>
+            <span>{now.mood ? w.avgMood(now.mood.toFixed(1)) : w.rateMood}</span>
           </div>
         </div>
       )}

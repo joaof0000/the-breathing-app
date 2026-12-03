@@ -1,3 +1,4 @@
+import { useX } from '../i18n/extra';
 import { useLang } from '../i18n/LangContext';
 import './BreathRing.css';
 
@@ -10,6 +11,8 @@ interface Props {
   running: boolean;
   onBegin: () => void;
   onStop: () => void;
+  paused?: boolean;
+  onTogglePause?: () => void;
   showWimHofPrompt?: boolean;
   wimHofPromptText?: string;
   wimHofLiveTimer?: string;
@@ -41,6 +44,8 @@ export default function BreathRing({
   running,
   onBegin,
   onStop,
+  paused,
+  onTogglePause,
   showWimHofPrompt,
   wimHofPromptText,
   wimHofLiveTimer,
@@ -59,6 +64,7 @@ export default function BreathRing({
   idleGratitude,
 }: Props) {
   const { t } = useLang();
+  const x = useX();
   const phases = t.phases as Record<string, string>;
 
   const offset = CIRC * (1 - Math.min(1, Math.max(0, fill)));
@@ -99,10 +105,17 @@ export default function BreathRing({
 
         {running && !showWimHofPrompt && !showJournal && (
           <>
-            <div className="r-phase">{displayPhase}</div>
+            <div className="r-phase">{paused ? x.pause.paused : displayPhase}</div>
             <div className="r-count">{countdown}</div>
             {info && <div className="r-info">{info}</div>}
-            <button className="btn-stop" onClick={onStop}>{t.ring.stop}</button>
+            <div className="ring-actions">
+              {onTogglePause && (
+                <button className="btn-stop btn-pause" onClick={onTogglePause}>
+                  {paused ? `▶ ${x.pause.resume}` : `❚❚ ${x.pause.pause}`}
+                </button>
+              )}
+              <button className="btn-stop" onClick={onStop}>{t.ring.stop}</button>
+            </div>
           </>
         )}
 

@@ -4,6 +4,13 @@
   "webDir": "dist/public",
   "backgroundColor": "#2C1F14",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "backgroundColor": "#2C1F14"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    }
   }
 }

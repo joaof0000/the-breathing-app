@@ -2,7 +2,9 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#2C1F14" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <title>Breathwork</title>
     <meta name="description" content="A calm breathwork timer with 24 techniques, an animated breath ring, guided audio and session tracking. Free, no account needed." />
     <meta name="robots" content="index, follow" />
@@ -15,14 +17,21 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-0CKP1QLMTR"></script>
+    <!-- Google Analytics: website only (not loaded inside the Android app) -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-0CKP1QLMTR');
+      (function () {
+        var cap = window.Capacitor;
+        var native = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+        if (native) return;
+        var g = document.createElement('script');
+        g.async = true;
+        g.src = 'https://www.googletagmanager.com/gtag/js?id=G-0CKP1QLMTR';
+        document.head.appendChild(g);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-0CKP1QLMTR');
+      })();
     </script>
   </head>
   <body>

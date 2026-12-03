@@ -6,6 +6,7 @@ import { matchIntentionToGoal, timeOfDayGreeting, saveProfile, deleteProfile } f
 import { TABS, TECH_LABELS } from '../data/techniques';
 import { useFavorites } from '../hooks/useFavorites';
 import { usePresets } from '../hooks/usePresets';
+import { useX } from '../i18n/extra';
 import './GoalScreen.css';
 
 const DAILY_TECH_IDS = TABS.map(t => t.id).filter(id => id !== 'custom');
@@ -73,6 +74,9 @@ const TECH_COLORS: Record<string, string> = {
 };
 
 export default function GoalScreen({ onSelectTech, name, intention, lastMatchedGoal, onBack, lastTech, onProfileUpdate, onLearnMore, onReset }: Props) {
+  const x = useX().learn;
+  const [learnHidden, setLearnHidden] = useState(() => { try { return localStorage.getItem('breathwork_learn_dismissed') === '1'; } catch { return false; } });
+  const dismissLearn = () => { try { localStorage.setItem('breathwork_learn_dismissed', '1'); } catch { /* ignore */ } setLearnHidden(true); };
   const { t } = useLang();
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
   const { presets, addPreset, removePreset } = usePresets();
@@ -264,16 +268,27 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
           })}
         </div>
 
+        {onLearnMore && !learnHidden && (
+          <div className="learn-card">
+            <div className="learn-card-text">
+              <strong>{x.title}</strong>
+              <span>{x.sub}</span>
+            </div>
+            <button className="learn-card-go" onClick={onLearnMore}>{x.btn}</button>
+            <button className="learn-card-x" onClick={dismissLearn} aria-label={x.dismiss}>×</button>
+          </div>
+        )}
+
         <button className="p1-browse" onClick={() => onSelectTech(null)}>
           {t.goal.browse}
         </button>
 
         <div className="p1-footer-links">
           {onBack && (
-            <button className="p1-back" onClick={onBack}>← Revisit intro</button>
+            <button className="p1-back" onClick={onBack}>{x.intro}</button>
           )}
           {onLearnMore && (
-            <button className="p1-learn" onClick={onLearnMore}>How to breathe →</button>
+            <button className="p1-learn" onClick={onLearnMore}>{x.how}</button>
           )}
         </div>
 

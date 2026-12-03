@@ -1,3 +1,5 @@
+import { notify } from '../lib/notify';
+import { currentX } from '../i18n/extra';
 import { useCallback } from 'react';
 
 const SK = 'breathwork_v4';
@@ -37,7 +39,7 @@ export function loadSessions(): SessionRecord[] {
 
 export function saveSessions(s: SessionRecord[]) {
   if (!stOK) { memS = s; return; }
-  try { localStorage.setItem(SK, JSON.stringify(s)); } catch { /* empty */ }
+  try { localStorage.setItem(SK, JSON.stringify(s)); } catch { notify(currentX().errors.storageFull); }
 }
 
 export function loadLastTech(): string | null {

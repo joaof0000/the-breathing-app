@@ -64,6 +64,15 @@ html[data-theme="light"] .lang-toggle {
   border-color: rgba(160,104,10,0.25);
 }
 
+/* Safe areas: status bar / camera cutout / gesture bar. Uses env() when the WebView supports it,
+   otherwise the --safe-area-inset-* variables Capacitor injects. */
+:root {
+  --sat: max(env(safe-area-inset-top, 0px),    var(--safe-area-inset-top, 0px));
+  --sab: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --sal: max(env(safe-area-inset-left, 0px),   var(--safe-area-inset-left, 0px));
+  --sar: max(env(safe-area-inset-right, 0px),  var(--safe-area-inset-right, 0px));
+}
+
 body {
   font-family: 'Poppins', sans-serif;
   background: transparent;

@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
 import { useTheme } from 'next-themes';
 import GoalScreen from './components/GoalScreen';
 import SessionScreen from './components/SessionScreen';
 import SacredGeometry from './components/SacredGeometry';
 import WelcomeScreen from './components/WelcomeScreen';
-import BreathingChoiceScreen from './components/BreathingChoiceScreen';
+import ErrorBoundary from './components/ErrorBoundary';
+import ToastHost from './components/ToastHost';
+import { isNative, syncSystemBars, refreshReminder } from './lib/native';
+import { useX } from './i18n/extra';
 import BellyBreathingScreen from './components/BellyBreathingScreen';
 import BreathScienceScreen from './components/BreathScienceScreen';
 import { loadProfile } from './hooks/useProfile';
@@ -41,7 +45,7 @@ function LangToggle() {
   );
 }
 
-type Page = 'welcome' | 'choice' | 'belly' | 'science' | 'goal' | 'session';
+type Page = 'welcome' | 'belly' | 'science' | 'goal' | 'session';
 
 function AppInner() {
   const [page, setPage] = useState<Page>(() => {
@@ -56,7 +60,7 @@ function AppInner() {
 
   const handleWelcomeDone = () => {
     setProfile(loadProfile());
-    setPage('choice');
+    setPage('goal');
   };
 
   const handleSelectTech = (tech: string | null, goalKey?: string) => {
@@ -82,8 +86,32 @@ function AppInner() {
     setPage('welcome');
   };
 
+  const { resolvedTheme } = useTheme();
+  useEffect(() => { syncSystemBars(resolvedTheme !== 'light'); }, [resolvedTheme]);
+  useEffect(() => { void refreshReminder(); }, []);
+
+  // Android back button: one handler for every screen.
+  const pageRef = useRef<Page>(page);
+  pageRef.current = page;
+  const scienceFromRef = useRef(scienceFrom);
+  scienceFromRef.current = scienceFrom;
+  useEffect(() => {
+    if (!isNative) return;
+    const sub = CapApp.addListener('backButton', () => {
+      switch (pageRef.current) {
+        case 'session': window.dispatchEvent(new Event('breathwork:back')); break;
+        case 'science': setPage(scienceFromRef.current); break;
+        case 'belly':   setPage('goal'); break;
+        case 'welcome': void CapApp.exitApp(); break;
+        default:        void CapApp.exitApp();
+      }
+    });
+    return () => { void sub.then(h => h.remove()); };
+  }, []);
+
   return (
     <div className="app">
+      <ToastHost />
       <div className="grain" />
       <div className="glow glow-1" />
       <div className="glow glow-2" />
@@ -94,17 +122,16 @@ function AppInner() {
 
       {page === 'welcome' ? (
         <WelcomeScreen onContinue={handleWelcomeDone} />
-      ) : page === 'choice' ? (
-        <BreathingChoiceScreen
-          onNew={() => setPage('belly')}
-          onExperienced={() => setPage('goal')}
-        />
       ) : page === 'belly' ? (
-        <BellyBreathingScreen onContinue={() => { setScienceFrom('belly'); setPage('science'); }} />
+        <BellyBreathingScreen
+          onContinue={() => { setScienceFrom('belly'); setPage('science'); }}
+          onSkip={() => setPage('goal')}
+        />
       ) : page === 'science' ? (
         <BreathScienceScreen
           onBack={() => setPage(scienceFrom)}
           onContinue={() => setPage('goal')}
+          onSkip={() => setPage('goal')}
         />
       ) : page === 'goal' ? (
         <GoalScreen
@@ -115,7 +142,7 @@ function AppInner() {
           onBack={handleGoalBack}
           lastTech={lastTech}
           onProfileUpdate={() => setProfile(loadProfile())}
-          onLearnMore={() => { setScienceFrom('goal'); setPage('science'); }}
+          onLearnMore={() => { setScienceFrom('goal'); setPage('belly'); }}
           onReset={handleReset}
         />
       ) : (
@@ -132,8 +159,10 @@ function AppInner() {
 
 export default function App() {
   return (
-    <LangProvider>
-      <AppInner />
-    </LangProvider>
+    <ErrorBoundary>
+      <LangProvider>
+        <AppInner />
+      </LangProvider>
+    </ErrorBoundary>
   );
 }

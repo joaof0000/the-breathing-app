@@ -28,9 +28,9 @@ export async function exportBackup() {
 /** Restore a backup file. Sessions are merged (nothing is lost); settings are replaced. */
 export function restoreBackup(text: string): { sessions: number } {
   let parsed: BackupFile;
-  try { parsed = JSON.parse(text); } catch { throw new Error('That file is not a valid backup.'); }
+  try { parsed = JSON.parse(text); } catch { throw new Error('NOT_VALID'); }
   if (!parsed || parsed.app !== 'breathwork' || typeof parsed.data !== 'object') {
-    throw new Error('That file is not a Breathwork backup.');
+    throw new Error('NOT_BACKUP');
   }
   for (const [k, v] of Object.entries(parsed.data)) {
     if (!k.startsWith(PREFIX) || typeof v !== 'string') continue;

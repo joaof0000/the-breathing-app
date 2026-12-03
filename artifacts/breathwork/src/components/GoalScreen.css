@@ -333,6 +333,7 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   z-index: 200;
+  padding: var(--sat) var(--sar) var(--sab) var(--sal);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -988,3 +989,28 @@
   background: rgba(229,169,60,0.22);
   color: var(--gold);
 }
+
+/* "New to breathwork?" card */
+.learn-card {
+  display: flex; align-items: center; gap: 10px;
+  margin: 14px auto 6px; max-width: 420px; padding: 12px 12px 12px 16px;
+  border: 1px solid var(--gold-border, rgba(212,175,106,.35));
+  border-radius: 14px; background: rgba(212,175,106,.07);
+}
+.learn-card-text { display: flex; flex-direction: column; gap: 2px; flex: 1; text-align: left; font-size: 13px; }
+.learn-card-text strong { font-size: 14px; color: var(--gold); }
+.learn-card-text span { opacity: .75; }
+.learn-card-go {
+  padding: 8px 14px; border-radius: 999px; border: 1px solid var(--gold);
+  background: transparent; color: var(--gold); cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap;
+}
+.learn-card-x { background: none; border: 0; color: inherit; opacity: .5; font-size: 22px; line-height: 1; cursor: pointer; padding: 4px 6px; }
+.learn-card-x:hover { opacity: 1; }
+
+/* Skip link on intro screens */
+.skip-intro {
+  position: fixed; top: calc(var(--sat) + 12px); left: calc(var(--sal) + 14px); z-index: 20;
+  background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.15); color: inherit;
+  border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 13px; cursor: pointer; opacity: .85;
+}
+.skip-intro:hover { opacity: 1; }

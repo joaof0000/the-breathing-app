@@ -23,9 +23,9 @@ function save(c: VoiceCueConfig) {
 }
 
 const PHASE_FILES: Record<string, { male: string; female: string }> = {
-  inhale: { male: '/voice/voice_male_inhale.mp3',  female: '/voice/voice_female_inhale.mp3' },
-  hold:   { male: '/voice/voice_male_hold.mp3',    female: '/voice/voice_female_hold.mp3' },
-  exhale: { male: '/voice/voice_male_exhale.mp3',  female: '/voice/voice_female_exhale.mp3' },
+  inhale: { male: `${import.meta.env.BASE_URL}voice/voice_male_inhale.mp3`,  female: `${import.meta.env.BASE_URL}voice/voice_female_inhale.mp3` },
+  hold:   { male: `${import.meta.env.BASE_URL}voice/voice_male_hold.mp3`,    female: `${import.meta.env.BASE_URL}voice/voice_female_hold.mp3` },
+  exhale: { male: `${import.meta.env.BASE_URL}voice/voice_male_exhale.mp3`,  female: `${import.meta.env.BASE_URL}voice/voice_female_exhale.mp3` },
 };
 
 export function useVoiceCues(getMasterVolume: () => number) {

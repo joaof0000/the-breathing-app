@@ -1,0 +1,37 @@
+.toast-host {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + var(--sab));
+  transform: translateX(-50%);
+  max-width: min(88vw, 420px);
+  z-index: 9500;
+  padding: 0.7rem 1.1rem;
+  border-radius: 14px;
+  background: rgba(58, 42, 28, 0.96);
+  border: 1px solid var(--gold);
+  color: var(--text);
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+
+.crash {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(1.5rem + var(--sat)) 1.5rem calc(1.5rem + var(--sab));
+  background: #2C1F14;
+  color: #F5EFE0;
+  font-family: 'Poppins', sans-serif;
+}
+.crash-card { max-width: 340px; text-align: center; }
+.crash-icon { font-size: 2.4rem; margin-bottom: 0.6rem; }
+.crash h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 400; color: #E5A93C; font-size: 1.8rem; margin: 0 0 0.6rem; }
+.crash p { font-size: 0.85rem; line-height: 1.5; opacity: 0.85; margin: 0 0 1.2rem; }
+.crash button {
+  background: #E5A93C; color: #2C1F14; border: none; border-radius: 9999px;
+  padding: 0.7rem 1.6rem; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+}

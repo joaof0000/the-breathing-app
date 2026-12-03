@@ -1,3 +1,4 @@
+import { useX } from '../i18n/extra';
 import './NostrilIndicator.css';
 
 interface Props {
@@ -7,12 +8,16 @@ interface Props {
 }
 
 export default function NostrilIndicator({ show, left, right }: Props) {
+  const x = useX().nostril;
   if (!show) return null;
 
   return (
     <div className="nostril-ind">
-      <div className={`nos left nos-${left}`}>
-        <span className="nos-label">L</span>
+      <div className="nos-col">
+        <div className={`nos left nos-${left}`}>
+          <span className="nos-label">L</span>
+        </div>
+        <span className={`nos-cap${left === 'active' ? ' nos-cap-on' : ''}`}>{x.left} · {left === 'active' ? x.open : x.closed}</span>
       </div>
       <div className="nos-center">
         <svg viewBox="0 0 30 50" width="30" height="50">
@@ -20,8 +25,11 @@ export default function NostrilIndicator({ show, left, right }: Props) {
           <line x1="15" y1="5" x2="15" y2="44" stroke="var(--faint)" strokeWidth="0.8" />
         </svg>
       </div>
-      <div className={`nos right nos-${right}`}>
-        <span className="nos-label">R</span>
+      <div className="nos-col">
+        <div className={`nos right nos-${right}`}>
+          <span className="nos-label">R</span>
+        </div>
+        <span className={`nos-cap${right === 'active' ? ' nos-cap-on' : ''}`}>{x.right} · {right === 'active' ? x.open : x.closed}</span>
       </div>
     </div>
   );

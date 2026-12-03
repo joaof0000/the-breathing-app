@@ -424,3 +424,7 @@
 
 .wh-stop-btn:hover { box-shadow: 0 0 26px rgba(229,169,60,0.55); }
 .wh-stop-btn:active { transform: scale(0.95); }
+
+.ring-actions { display: flex; gap: 0.5rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+.ring-actions .btn-stop { margin-top: 0.6rem; padding: 0.5rem 1.1rem; }
+.btn-pause { border-color: var(--dim); }

@@ -171,6 +171,15 @@ export function useSessionMusic(goalKey: string | null) {
     audioRef.current.currentTime = 0;
   }, [stopFallback]);
 
+  const pause = useCallback(() => {
+    audioRef.current?.pause();
+    stopFallback();
+  }, [stopFallback]);
+
+  const resume = useCallback(() => {
+    if (isActiveRef.current && enabledRef.current) doPlay();
+  }, [doPlay]);
+
   /** Gentle ending: fade the music out over `ms`, then stop. */
   const fadeStop = useCallback((ms = 4000) => {
     const el = audioRef.current;
@@ -214,5 +223,5 @@ export function useSessionMusic(goalKey: string | null) {
     };
   }, [stopFallback]);
 
-  return { play, stop, fadeStop, enabled, setEnabled, musicVolume, setMusicVolume };
+  return { play, stop, fadeStop, pause, resume, enabled, setEnabled, musicVolume, setMusicVolume };
 }

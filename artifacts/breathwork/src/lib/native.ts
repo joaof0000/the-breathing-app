@@ -1,8 +1,10 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { ForegroundService, Importance } from '@capawesome-team/capacitor-android-foreground-service';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { currentX } from '../i18n/extra';
 
 export const isNative = Capacitor.isNativePlatform();
 
@@ -57,7 +59,7 @@ let serviceOn = false;
 let buttonHandle: { remove: () => Promise<void> } | null = null;
 
 /** Keep the session alive with the screen off and show a lock-screen Stop button. */
-export async function startSessionService(title: string, body: string, onStop: () => void) {
+export async function startSessionService(title: string, body: string, stopLabel: string, onStop: () => void) {
   if (!isNative || serviceOn) return;
   try {
     const perm = await ForegroundService.checkPermissions();
@@ -70,7 +72,7 @@ export async function startSessionService(title: string, body: string, onStop: (
     });
     await ForegroundService.startForegroundService({
       id: 4201, title, body, smallIcon: 'ic_stat_breath', silent: true,
-      notificationChannelId: CHANNEL, buttons: [{ title: 'Stop', id: STOP_BUTTON }],
+      notificationChannelId: CHANNEL, buttons: [{ title: stopLabel, id: STOP_BUTTON }],
     });
     serviceOn = true;
   } catch (err) {
@@ -78,12 +80,12 @@ export async function startSessionService(title: string, body: string, onStop: (
   }
 }
 
-export async function updateSessionService(title: string, body: string) {
+export async function updateSessionService(title: string, body: string, stopLabel: string) {
   if (!isNative || !serviceOn) return;
   try {
     await ForegroundService.updateForegroundService({
       id: 4201, title, body, smallIcon: 'ic_stat_breath', silent: true,
-      notificationChannelId: CHANNEL, buttons: [{ title: 'Stop', id: STOP_BUTTON }],
+      notificationChannelId: CHANNEL, buttons: [{ title: stopLabel, id: STOP_BUTTON }],
     });
   } catch { /* */ }
 }
@@ -109,4 +111,82 @@ export async function saveTextFile(filename: string, text: string, mime = 'appli
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ── System bars (status bar + navigation bar) ───────────────────────────────
+/** Light icons on the dark theme, dark icons on the light theme; also tints the browser UI. */
+export function syncSystemBars(dark: boolean) {
+  try {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#2C1F14' : '#F5EFE0');
+  } catch { /* */ }
+  if (!isNative) return;
+  SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => { /* */ });
+}
+
+// ── Daily reminder (Android local notification) ─────────────────────────────
+const REMINDER_KEY = 'breathwork_reminder_v1';
+const REMINDER_ID = 7001;
+const REMINDER_CHANNEL = 'breathwork-reminders';
+
+export interface ReminderConfig { enabled: boolean; time: string }
+
+export function loadReminder(): ReminderConfig {
+  try {
+    const raw = JSON.parse(localStorage.getItem(REMINDER_KEY) || 'null');
+    if (raw && typeof raw.time === 'string') return { enabled: !!raw.enabled, time: raw.time };
+  } catch { /* */ }
+  return { enabled: false, time: '20:00' };
+}
+function saveReminder(c: ReminderConfig) {
+  try { localStorage.setItem(REMINDER_KEY, JSON.stringify(c)); } catch { /* */ }
+}
+
+export type ReminderResult = 'ok' | 'denied' | 'unsupported' | 'cleared';
+
+async function schedule(time: string) {
+  const [hour, minute] = time.split(':').map(n => parseInt(n, 10));
+  const x = currentX();
+  await LocalNotifications.createChannel({
+    id: REMINDER_CHANNEL, name: 'Daily reminder', description: 'Your daily breathing reminder', importance: 3,
+  });
+  await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] });
+  await LocalNotifications.schedule({
+    notifications: [{
+      id: REMINDER_ID,
+      title: x.reminder.notifTitle,
+      body: x.reminder.notifBody,
+      channelId: REMINDER_CHANNEL,
+      smallIcon: 'ic_stat_breath',
+      schedule: { on: { hour, minute }, allowWhileIdle: true },
+    }],
+  });
+}
+
+/** Turn the daily reminder on (at `time`) or off. Only works inside the Android app. */
+export async function applyReminder(enabled: boolean, time: string): Promise<ReminderResult> {
+  if (!isNative) return 'unsupported';
+  try {
+    if (!enabled) {
+      await LocalNotifications.cancel({ notifications: [{ id: REMINDER_ID }] });
+      saveReminder({ enabled: false, time });
+      return 'cleared';
+    }
+    let perm = await LocalNotifications.checkPermissions();
+    if (perm.display !== 'granted') perm = await LocalNotifications.requestPermissions();
+    if (perm.display !== 'granted') return 'denied';
+    await schedule(time);
+    saveReminder({ enabled: true, time });
+    return 'ok';
+  } catch (err) {
+    console.warn('Reminder failed', err);
+    return 'denied';
+  }
+}
+
+/** Re-create the reminder on app start so its text follows the current language. */
+export async function refreshReminder() {
+  if (!isNative) return;
+  const c = loadReminder();
+  if (!c.enabled) return;
+  try { await schedule(c.time); } catch { /* */ }
 }

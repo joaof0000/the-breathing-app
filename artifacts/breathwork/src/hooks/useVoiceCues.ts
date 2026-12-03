@@ -1,4 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
+import { notify } from '../lib/notify';
+import { currentX } from '../i18n/extra';
 
 const STORAGE_KEY = 'breathwork_voice_cues_v2';
 
@@ -44,6 +46,7 @@ export function useVoiceCues(getMasterVolume: () => number) {
   // One persistent element, unlocked by a user tap (needed on iOS/Android),
   // then re-pointed at each cue.
   const elRef = useRef<HTMLAudioElement | null>(null);
+  const lastWarnRef = useRef(0);
 
   useEffect(() => {
     const el = new Audio();
@@ -88,7 +91,14 @@ export function useVoiceCues(getMasterVolume: () => number) {
     el.muted = false;
     el.src = files[cfg.gender];
     el.volume = Math.max(0, Math.min(1, cfg.volume / 100));
-    el.play().catch(() => { /* blocked until a tap unlocks audio */ });
+    el.play().catch(() => {
+      // Blocked or failed: tell the user at most once a minute instead of failing silently.
+      const now = Date.now();
+      if (now - lastWarnRef.current > 60_000) {
+        lastWarnRef.current = now;
+        notify(currentX().voice.blocked);
+      }
+    });
   }, [getMasterVolume]);
 
   return {

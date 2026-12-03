@@ -837,6 +837,10 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
             <div className="opt-voice-block">
               <div className="opt-row opt-voice-row">
                 <span className="opt-label opt-voice-label">🗣 {t.session.voiceCues}</span>
+                <button className="voice-gender-btn" style={{ marginLeft: 'auto', marginRight: '0.5rem' }}
+                  onClick={() => { voiceCues.setEnabled(true); voiceCues.test(); }}>
+                  ▶ Test
+                </button>
                 <button
                   className={`music-toggle ${voiceCues.enabled ? 'music-on' : 'music-off'}`}
                   onClick={() => voiceCues.setEnabled(!voiceCues.enabled)}

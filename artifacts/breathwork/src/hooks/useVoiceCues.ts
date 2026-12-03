@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 
-const STORAGE_KEY = 'breathwork_voice_cues_v1';
+const STORAGE_KEY = 'breathwork_voice_cues_v2';
 
 export interface VoiceCueConfig {
   enabled: boolean;
@@ -8,7 +8,7 @@ export interface VoiceCueConfig {
   volume: number;
 }
 
-const DEFAULT: VoiceCueConfig = { enabled: true, gender: 'female', volume: 80 };
+const DEFAULT: VoiceCueConfig = { enabled: true, gender: 'female', volume: 100 };
 
 function load(): VoiceCueConfig {
   try {
@@ -75,24 +75,40 @@ export function useVoiceCues(getMasterVolume: () => number) {
     try { el.currentTime = 0; } catch { /* */ }
   }, []);
 
-  const play = useCallback((phase: 'inhale' | 'hold' | 'exhale') => {
+  const play = useCallback((phase: 'inhale' | 'hold' | 'exhale', force = false) => {
     const cfg = configRef.current;
     const el = elRef.current;
-    if (!cfg.enabled || !el) return;
-    const master = getMasterVolume();
-    if (master < 0.001) return;
+    if ((!cfg.enabled && !force) || !el) return;
+    // Voice has its own volume; the master slider only mutes it at zero.
+    if (!force && getMasterVolume() < 0.001) return;
     const files = PHASE_FILES[phase];
     if (!files) return;
 
     el.pause();
     el.muted = false;
     el.src = files[cfg.gender];
-    el.volume = Math.max(0, Math.min(1, master * (cfg.volume / 100)));
+    el.volume = Math.max(0, Math.min(1, cfg.volume / 100));
     el.play().catch(() => { /* blocked until a tap unlocks audio */ });
   }, [getMasterVolume]);
 
   return {
     play,
+    /** Tap-to-test: plays Inhale, Hold, Exhale in turn, regardless of settings. */
+    test: (gender?: 'male' | 'female') => {
+      const el = elRef.current; if (!el) return;
+      const g = gender ?? configRef.current.gender;
+      const seq: Array<'inhale' | 'hold' | 'exhale'> = ['inhale', 'hold', 'exhale'];
+      let i = 0;
+      const next = () => {
+        if (i >= seq.length) { el.onended = null; return; }
+        el.onended = next;
+        el.src = PHASE_FILES[seq[i++]][g];
+        el.muted = false;
+        el.volume = Math.max(0, Math.min(1, configRef.current.volume / 100));
+        el.play().catch(() => { el.onended = null; });
+      };
+      next();
+    },
     stop,
     unlock,
     enabled: config.enabled,

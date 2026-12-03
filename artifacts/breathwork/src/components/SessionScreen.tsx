@@ -175,6 +175,31 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
     stopAllEngines();
   }, [record, tech, music, bgAudio, voiceCues, stopAllEngines]);
 
+  // Always stop everything when leaving the screen / closing the page.
+  const stopSessionRef = useRef(stopSession);
+  useEffect(() => { stopSessionRef.current = stopSession; }, [stopSession]);
+  const handleBack = useCallback(() => {
+    stopSessionRef.current();
+    onBack();
+  }, [onBack]);
+  const killRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    killRef.current = () => {
+      stopAllEngines();
+      music.stop();
+      bgAudio.stop();
+      voiceCues.stop();
+    };
+  });
+  useEffect(() => {
+    const kill = () => killRef.current();
+    window.addEventListener('pagehide', kill);
+    return () => {
+      window.removeEventListener('pagehide', kill);
+      kill();
+    };
+  }, []);
+
   const startDuration = useCallback((techKey: string) => {
     const totalSecs = durMin * 60;
     const phases = getPhases(techKey, customIn, customH1, customOut, customH2);
@@ -425,6 +450,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
 
   const beginSession = useCallback(() => {
     audio.ensureAC();
+    voiceCues.unlock();
     if (music.enabled) {
       music.play();
       bgAudio.stop();
@@ -446,7 +472,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
       return;
     }
     launchEngines();
-  }, [audio, music, bgAudio, intention, gratitude, launchEngines]);
+  }, [audio, music, bgAudio, voiceCues, intention, gratitude, launchEngines]);
 
   const toggleMusic = useCallback(() => {
     const next = !music.enabled;
@@ -592,7 +618,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
       <div className="page2-scroll">
         <div className="wrap">
           <h1>
-            <button className="back-btn" onClick={onBack}>←</button>
+            <button className="back-btn" onClick={handleBack}>←</button>
             Breathwork
           </h1>
 

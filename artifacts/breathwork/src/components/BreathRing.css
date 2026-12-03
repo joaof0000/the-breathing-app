@@ -218,18 +218,22 @@
 
 .btn-stop {
   font-family: 'Poppins', sans-serif;
-  font-size: 0.62rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  color: var(--faint);
-  background: none;
-  border: none;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--gold);
+  border-radius: 9999px;
+  padding: 0.5rem 1.6rem;
+  min-height: 40px;
   cursor: pointer;
-  margin-top: 0.2rem;
-  transition: color 0.2s;
+  margin-top: 0.6rem;
+  transition: background 0.2s, transform 0.1s;
 }
 
-.btn-stop:hover { color: var(--dim); }
+.btn-stop:hover { background: rgba(255,255,255,0.16); }
+.btn-stop:active { transform: scale(0.95); }
 
 /* ── Post-Session Journal (inside ring) ── */
 .journal-prompt {

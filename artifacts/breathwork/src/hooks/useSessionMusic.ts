@@ -171,6 +171,25 @@ export function useSessionMusic(goalKey: string | null) {
     audioRef.current.currentTime = 0;
   }, [stopFallback]);
 
+  /** Gentle ending: fade the music out over `ms`, then stop. */
+  const fadeStop = useCallback((ms = 4000) => {
+    const el = audioRef.current;
+    if (!el || el.paused) { stop(); return; }
+    isActiveRef.current = false;
+    stopFallback();
+    const start = el.volume;
+    const t0 = performance.now();
+    const step = () => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      el.volume = Math.max(0, start * (1 - k));
+      if (k < 1 && !el.paused) { window.setTimeout(step, 100); return; }
+      el.pause();
+      el.currentTime = 0;
+      el.volume = Math.min(1, musicVolumeRef.current / 100);
+    };
+    step();
+  }, [stop, stopFallback]);
+
   // When re-enabled mid-session, resume immediately
   useEffect(() => {
     if (enabled && isActiveRef.current) {
@@ -195,5 +214,5 @@ export function useSessionMusic(goalKey: string | null) {
     };
   }, [stopFallback]);
 
-  return { play, stop, enabled, setEnabled, musicVolume, setMusicVolume };
+  return { play, stop, fadeStop, enabled, setEnabled, musicVolume, setMusicVolume };
 }

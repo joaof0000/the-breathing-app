@@ -11,6 +11,14 @@ import { useAudio } from '../hooks/useAudio';
 import { useSessionMusic } from '../hooks/useSessionMusic';
 import { useBackgroundAudio, NATURE_SOUNDS, FREQUENCY_SOUNDS } from '../hooks/useBackgroundAudio';
 import { useVoiceCues } from '../hooks/useVoiceCues';
+import { schedule, cancel } from '../lib/ticker';
+import {
+  isNative, haptic, hapticsEnabled, setHapticsEnabled,
+  startSessionService, stopSessionService,
+} from '../lib/native';
+import { App as CapApp } from '@capacitor/app';
+import WeeklySummary from './WeeklySummary';
+import BackupPanel from './BackupPanel';
 import { useSessionStorage, addJournal, calcStreak, loadSessions } from '../hooks/useSessionStorage';
 import { generateShareCard, shareCard } from '../hooks/useShareCard';
 import { useWakeLock } from '../hooks/useWakeLock';
@@ -102,6 +110,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
   const music = useSessionMusic(goalKey ?? null);
   const bgAudio = useBackgroundAudio(getVolume);
   const voiceCues = useVoiceCues(getVolume);
+  const [haptics, setHaptics] = useState(hapticsEnabled);
   const { record } = useSessionStorage();
   useWakeLock(running);
 
@@ -123,8 +132,8 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
   const stopAllEngines = useCallback(() => {
     runningRef.current = false;
     whWaitingRef.current = false;
-    if (rafRef.current) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
-    if (whRafRef.current) { cancelAnimationFrame(whRafRef.current); whRafRef.current = null; }
+    if (rafRef.current) { cancel(rafRef.current); rafRef.current = null; }
+    if (whRafRef.current) { cancel(whRafRef.current); whRafRef.current = null; }
   }, []);
 
   const finishSession = useCallback((techUsed: string) => {
@@ -136,10 +145,12 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
     finishedElapsedRef.current = elapsed;
     finishedStreakRef.current = calcStreak(loadSessions());
     setRefreshKey(k => k + 1);
-    music.stop();
-    bgAudio.stop();
+    // Gentle ending: let the music and ambient sound fade out while a soft bell rings.
+    music.fadeStop(4500);
+    bgAudio.fadeStop(4500);
     voiceCues.stop();
     audio.doneTone();
+    haptic('done');
     setRunning(false);
     setWhWaiting(false);
     setFill(0);
@@ -182,6 +193,24 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
     stopSessionRef.current();
     onBack();
   }, [onBack]);
+  // Keep the session alive with the screen off (Android) and show a lock-screen Stop button.
+  const techLabelRef = useRef('');
+  useEffect(() => { techLabelRef.current = TECH_LABELS[tech] || tech; }, [tech]);
+  useEffect(() => {
+    if (running) {
+      void startSessionService('Breathwork session', techLabelRef.current || 'Breathing', () => stopSessionRef.current());
+    } else {
+      void stopSessionService();
+    }
+  }, [running]);
+  // Phone's back button leaves the session (and stops it) instead of closing the app.
+  const handleBackRef = useRef(handleBack);
+  useEffect(() => { handleBackRef.current = handleBack; }, [handleBack]);
+  useEffect(() => {
+    if (!isNative) return;
+    const sub = CapApp.addListener('backButton', () => handleBackRef.current());
+    return () => { void sub.then(h => h.remove()); };
+  }, []);
   const killRef = useRef<() => void>(() => {});
   useEffect(() => {
     killRef.current = () => {
@@ -189,11 +218,13 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
       music.stop();
       bgAudio.stop();
       voiceCues.stop();
+      void stopSessionService();
     };
   });
   useEffect(() => {
     const kill = () => killRef.current();
-    window.addEventListener('pagehide', kill);
+    // In the Android app the session must survive the screen turning off, so only listen in a browser.
+    if (!isNative) window.addEventListener('pagehide', kill);
     return () => {
       window.removeEventListener('pagehide', kill);
       kill();
@@ -211,10 +242,10 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
 
     const playPhaseSound = (p: typeof phases[0]) => {
       switch (p.snd) {
-        case 'inhale': audio.S.inhale(); voiceCues.play('inhale'); break;
-        case 'exhale': audio.S.exhale(); voiceCues.play('exhale'); break;
-        case 'hold':   audio.S.hold();   voiceCues.play('hold');   break;
-        case 'fire':   audio.S.fire();   break;
+        case 'inhale': audio.S.inhale(); voiceCues.play('inhale'); haptic('inhale'); break;
+        case 'exhale': audio.S.exhale(); voiceCues.play('exhale'); haptic('exhale'); break;
+        case 'hold':   audio.S.hold();   voiceCues.play('hold');   haptic('hold');   break;
+        case 'fire':   audio.S.fire();   haptic('pump'); break;
         case 'sun':    audio.S.sun();    break;
         case 'moon':   audio.S.moon();   break;
         case 'ret':    audio.S.ret();    break;
@@ -256,9 +287,9 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
         lastTick = -1;
         startPhase(phaseIdx);
       }
-      rafRef.current = requestAnimationFrame(tick);
+      rafRef.current = schedule(tick);
     };
-    rafRef.current = requestAnimationFrame(tick);
+    rafRef.current = schedule(tick);
   }, [durMin, customIn, customH1, customOut, customH2, audio, voiceCues, finishSession]);
 
   const startPump = useCallback((techKey: string) => {
@@ -285,6 +316,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
         lastTime = now;
         count++;
         audio.pumpTone();
+        haptic('pump');
         setCountdown(String(count));
         setFill(f => (f + (1 / 30)) % 1);
         if (count % 30 === 0) {
@@ -300,9 +332,9 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
           }, 3000);
         }
       }
-      rafRef.current = requestAnimationFrame(tick);
+      rafRef.current = schedule(tick);
     };
-    rafRef.current = requestAnimationFrame(tick);
+    rafRef.current = schedule(tick);
   }, [durMin, audio, finishSession]);
 
   const startBhramari = useCallback(() => {
@@ -321,8 +353,8 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
       setPhaseClass(p.cls);
       setPhaseName(p.name);
       setFill(0);
-      if (p.hum) { audio.hum(p.s); voiceCues.play('hold'); }
-      else { audio.S.inhale(); voiceCues.play('inhale'); }
+      if (p.hum) { audio.hum(p.s); voiceCues.play('hold'); haptic('hold'); }
+      else { audio.S.inhale(); voiceCues.play('inhale'); haptic('inhale'); }
     };
 
     startPhase(0);
@@ -346,9 +378,9 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
         lastTick = -1;
         startPhase(phaseIdx);
       }
-      rafRef.current = requestAnimationFrame(tick);
+      rafRef.current = schedule(tick);
     };
-    rafRef.current = requestAnimationFrame(tick);
+    rafRef.current = schedule(tick);
   }, [durMin, audio, voiceCues, finishSession]);
 
   const startWimHof = useCallback(() => {
@@ -379,6 +411,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
           lastBreathTime = now;
           breathCount++;
           audio.powerBreathTone();
+          haptic('inhale');
           setFill(breathCount / BREATH_COUNT);
           setRingInfo(tRef.current.session.wimhofBreath(breathCount, BREATH_COUNT));
           if (breathCount >= BREATH_COUNT) {
@@ -394,13 +427,13 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
               if (!runningRef.current || !whWaitingRef.current) return;
               setWhLiveTimer(fmtTime(Math.floor((Date.now() - whRetStartRef.current) / 1000)));
               setWhPromptText(tRef.current.session.wimhofRetention);
-              whRafRef.current = requestAnimationFrame(retLoop);
+              whRafRef.current = schedule(retLoop);
             };
-            whRafRef.current = requestAnimationFrame(retLoop);
+            whRafRef.current = schedule(retLoop);
             whStopRetRef.current = () => {
               whWaitingRef.current = false;
               setWhWaiting(false);
-              if (whRafRef.current) { cancelAnimationFrame(whRafRef.current); whRafRef.current = null; }
+              if (whRafRef.current) { cancel(whRafRef.current); whRafRef.current = null; }
               setPhaseClass('p-inhale');
               setPhaseName(tRef.current.session.wimhofRecovPhase);
               setRingInfo(tRef.current.session.wimhofRecovery);
@@ -420,17 +453,17 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
                   else { lastBreathTime = performance.now(); breathCount = 0; doRound(); }
                   return;
                 }
-                rafRef.current = requestAnimationFrame(recLoop);
+                rafRef.current = schedule(recLoop);
               };
-              rafRef.current = requestAnimationFrame(recLoop);
+              rafRef.current = schedule(recLoop);
             };
             return;
           }
         }
-        whRafRef.current = requestAnimationFrame(breathLoop);
+        whRafRef.current = schedule(breathLoop);
       };
       lastBreathTime = performance.now();
-      whRafRef.current = requestAnimationFrame(breathLoop);
+      whRafRef.current = schedule(breathLoop);
     };
     doRound();
   }, [whRounds, audio, finishSession]);
@@ -834,6 +867,16 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
               </div>
             </div>
 
+            <div className="opt-row">
+              <span className="opt-label">📳 Haptics</span>
+              <button
+                className={`music-toggle ${haptics ? 'music-on' : 'music-off'}`}
+                onClick={() => { const v = !haptics; setHaptics(v); setHapticsEnabled(v); if (v) haptic('inhale'); }}
+                title={haptics ? 'Turn vibration off' : 'Turn vibration on'}
+              >
+                {haptics ? '📳' : '📴'}
+              </button>
+            </div>
             <div className="opt-voice-block">
               <div className="opt-row opt-voice-row">
                 <span className="opt-label opt-voice-label">🗣 {t.session.voiceCues}</span>
@@ -925,7 +968,9 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
           <InfoDrawer tech={tech} open={infoOpen} onClose={() => setInfoOpen(false)} />
           <Tracker refreshKey={refreshKey} onManualLog={handleManualLog} onReset={handleReset} />
           <Heatmap refreshKey={refreshKey} />
+          <WeeklySummary refreshKey={refreshKey} />
           <HistoryPanel refreshKey={refreshKey} onRefresh={() => setRefreshKey(k => k + 1)} />
+          <BackupPanel />
           <ReferenceTable onActivateTech={activateTech} />
         </div>
       </div>

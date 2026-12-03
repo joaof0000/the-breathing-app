@@ -44,6 +44,8 @@ jobs:
 
       - name: Build web app
         run: pnpm --filter @workspace/breathwork run build
+        env:
+          VITE_COACH_URL: ${{ vars.VITE_COACH_URL }}
 
       - name: Sync into Android project
         working-directory: artifacts/breathwork

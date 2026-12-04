@@ -8,6 +8,7 @@ import { useFavorites } from '../hooks/useFavorites';
 import { usePresets } from '../hooks/usePresets';
 import { useX } from '../i18n/extra';
 import { levelOf } from '../data/safety';
+import { byLevel } from '../data/techMeta';
 import './GoalScreen.css';
 
 // Technique of the day always comes from the gentle, beginner-safe pool.
@@ -27,6 +28,7 @@ interface Props {
   onProfileUpdate?: () => void;
   onLearnMore?: () => void;
   onReset?: () => void;
+  onExplore: (query?: string) => void;
 }
 
 const TECH_ICONS: Record<string, string> = {
@@ -75,8 +77,9 @@ const TECH_COLORS: Record<string, string> = {
   custom:           'rgba(200,180,100,0.16)',
 };
 
-export default function GoalScreen({ onSelectTech, name, intention, lastMatchedGoal, onBack, lastTech, onProfileUpdate, onLearnMore, onReset }: Props) {
-  const x = useX().learn;
+export default function GoalScreen({ onSelectTech, name, intention, lastMatchedGoal, onBack, lastTech, onProfileUpdate, onLearnMore, onReset, onExplore }: Props) {
+  const xAll = useX();
+  const x = xAll.learn;
   const [learnHidden, setLearnHidden] = useState(() => { try { return localStorage.getItem('breathwork_learn_dismissed') === '1'; } catch { return false; } });
   const dismissLearn = () => { try { localStorage.setItem('breathwork_learn_dismissed', '1'); } catch { /* ignore */ } setLearnHidden(true); };
   const { t } = useLang();
@@ -93,6 +96,9 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
   const [presetDur, setPresetDur] = useState(5);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
+  const hx = xAll.home;
+  const [showAllGoals, setShowAllGoals] = useState(false);
+  const [exploreQuery, setExploreQuery] = useState('');
   const todaysTech = getTechOfTheDay();
   const todaysTechName = TECH_LABELS[todaysTech] ?? todaysTech;
   const todaysTechIcon = TECH_ICONS[todaysTech] ?? '·';
@@ -105,6 +111,18 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
   const highlightKey = matchIntentionToGoal(intention ?? '') ?? lastMatchedGoal ?? null;
   const greeting = name ? `${timeOfDayGreeting()}, ${name}` : null;
   const lastTechName = lastTech ? (TECH_LABELS[lastTech] ?? lastTech) : null;
+  const hasLast = !!(lastTech && lastTechName);
+  const startTech = hasLast ? (lastTech as string) : todaysTech;
+  const startName = hasLast ? (lastTechName as string) : todaysTechName;
+  const startLabel = hasLast ? hx.continue : hx.today;
+
+  // Four shortcuts; a goal that matches the user's intention takes the last slot.
+  const QUICK = ['calm', 'sleep', 'focus', 'energy'];
+  let pref = ''; try { pref = localStorage.getItem('breathwork_pref_v1') || ''; } catch { /* */ }
+  const first = QUICK.includes(pref) ? [pref, ...QUICK.filter(k => k !== pref)] : QUICK; // chosen goal leads
+  const quickKeys = highlightKey && !first.includes(highlightKey) ? [...first.slice(0, 3), highlightKey] : first;
+  const quickGoals = quickKeys.map(k => GOAL_BUTTONS.find(b => b.key === k)).filter((b): b is NonNullable<typeof b> => !!b);
+  const extraGoals = GOAL_BUTTONS.filter(b => !quickKeys.includes(b.key));
 
   const openEdit = () => {
     setEditName(name ?? '');
@@ -167,18 +185,80 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
 
         <p className="p1-sub">{t.goal.subtitle}</p>
 
-        {lastTech && lastTechName && (
-          <button
-            className="p1-resume"
-            onClick={() => onSelectTech(lastTech)}
-          >
-            <span className="p1-resume-icon">{TECH_ICONS[lastTech] || '·'}</span>
-            <span className="p1-resume-text">
-              <span className="p1-resume-label">Resume</span>
-              <span className="p1-resume-name">{lastTechName}</span>
-            </span>
-          </button>
-        )}
+        {/* Primary action: one obvious thing to do */}
+        <div className="home-primary">
+          <div className="home-primary-label">{startLabel}</div>
+          <div className="home-primary-name">{startName}</div>
+          <button className="home-primary-btn" onClick={() => onSelectTech(startTech)}>{hx.start}</button>
+        </div>
+
+        <div className="p1-grid">
+          <div className="p1-col">
+            <div className="home-section-label">{t.goal.subtitle}</div>
+            <div className="goal-grid goal-grid--quick">
+              {quickGoals.map(btn => {
+                const gl = goalLabels[btn.key] ?? { label: btn.label, sub: btn.sub };
+                return (
+                  <button
+                    key={btn.key}
+                    className={`goal-btn${highlightKey === btn.key ? ' goal-btn--highlight' : ''}`}
+                    onClick={() => setActivePicker(btn.key)}
+                    aria-pressed={highlightKey === btn.key}
+                  >
+                    <span className="goal-icon">{btn.icon}</span>
+                    <span className="goal-label">{gl.label}</span>
+                    <span className="goal-sub">{gl.sub}</span>
+                    {highlightKey === btn.key && (
+                      <span className="goal-intention-badge" aria-label="Matches your intention">✦</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {extraGoals.length > 0 && (
+              <button className="home-more" onClick={() => setShowAllGoals(v => !v)} aria-expanded={showAllGoals}>
+                {showAllGoals ? hx.fewerGoals : hx.moreGoals} {showAllGoals ? '▲' : '→'}
+              </button>
+            )}
+            {showAllGoals && (
+              <div className="goal-grid goal-grid--quick">
+                {extraGoals.map(btn => {
+                  const gl = goalLabels[btn.key] ?? { label: btn.label, sub: btn.sub };
+                  return (
+                    <button key={btn.key} className="goal-btn" onClick={() => setActivePicker(btn.key)}>
+                      <span className="goal-icon">{btn.icon}</span>
+                      <span className="goal-label">{gl.label}</span>
+                      <span className="goal-sub">{gl.sub}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="p1-col">
+            <div className="home-section-label">{hx.explore}</div>
+            <form className="home-search" onSubmit={e => { e.preventDefault(); onExplore(exploreQuery); }}>
+              <input
+                className="home-search-input"
+                type="search"
+                value={exploreQuery}
+                onChange={e => setExploreQuery(e.target.value)}
+                placeholder={hx.searchHint}
+                aria-label={hx.searchHint}
+              />
+              <button type="submit" className="home-search-btn">{hx.library}</button>
+            </form>
+
+            <div className="totd-card">
+              <div className="totd-label">✦ {hx.gentleToday}</div>
+              <button className="totd-btn" onClick={() => onSelectTech(todaysTech)}>
+                <span className="totd-icon" style={{ background: TECH_COLORS[todaysTech] || 'rgba(229,169,60,0.12)' }}>{todaysTechIcon}</span>
+                <span className="totd-name">{todaysTechName}</span>
+                <span className="totd-go">{xAll.level.gentle}</span>
+              </button>
+              <p className="home-note">{hx.beginnerNote}</p>
+            </div>
 
         {favorites.length > 0 && (
           <div className="fav-strip">
@@ -210,15 +290,6 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
           </div>
         )}
 
-        <div className="totd-card">
-          <div className="totd-label">✦ Technique of the day</div>
-          <button className="totd-btn" onClick={() => onSelectTech(todaysTech)}>
-            <span className="totd-icon" style={{ background: TECH_COLORS[todaysTech] || 'rgba(229,169,60,0.12)' }}>{todaysTechIcon}</span>
-            <span className="totd-name">{todaysTechName}</span>
-            <span className="totd-go">Start →</span>
-          </button>
-        </div>
-
         {presets.length > 0 && (
           <div className="fav-strip">
             <div className="fav-strip-label">⚡ My Presets</div>
@@ -249,27 +320,6 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
 
         <button className="add-preset-btn" onClick={() => setPresetModal(true)}>+ Save a preset</button>
 
-        <div className="goal-grid">
-          {GOAL_BUTTONS.map(btn => {
-            const gl = goalLabels[btn.key] ?? { label: btn.label, sub: btn.sub };
-            return (
-              <button
-                key={btn.key}
-                className={`goal-btn${highlightKey === btn.key ? ' goal-btn--highlight' : ''}`}
-                onClick={() => setActivePicker(btn.key)}
-                aria-pressed={highlightKey === btn.key}
-              >
-                <span className="goal-icon">{btn.icon}</span>
-                <span className="goal-label">{gl.label}</span>
-                <span className="goal-sub">{gl.sub}</span>
-                {highlightKey === btn.key && (
-                  <span className="goal-intention-badge" aria-label="Matches your intention">✦</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
         {onLearnMore && !learnHidden && (
           <div className="learn-card">
             <div className="learn-card-text">
@@ -281,9 +331,8 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
           </div>
         )}
 
-        <button className="p1-browse" onClick={() => onSelectTech(null)}>
-          {t.goal.browse}
-        </button>
+          </div>
+        </div>
 
         <div className="p1-footer-links">
           {onBack && (
@@ -312,8 +361,9 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
 
           <div className="picker-sheet">
             <div className="picker-prompt">{t.goal.chooseYourTech}</div>
+            <p className="home-note">{xAll.lib.why}</p>
             <div className="picker-choices">
-              {goal.choices.map(c => {
+              {[...goal.choices].sort((a, b) => byLevel(a.tech, b.tech)).map(c => {
                 const icon  = TECH_ICONS[c.tech]  || '·';
                 const color = TECH_COLORS[c.tech] || 'rgba(229,169,60,0.12)';
                 const infoEntry = (t.info as Record<string, { title: string }>)[c.tech];
@@ -327,7 +377,7 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
                     >
                       <span className="pc-icon" style={{ background: color }}>{icon}</span>
                       <div>
-                        <div className="pc-name">{techName}</div>
+                        <div className="pc-name">{techName} <span className={`level-chip level-${levelOf(c.tech)}`}>{xAll.level[levelOf(c.tech)]}</span></div>
                         <div className="pc-desc">{c.desc}</div>
                       </div>
                     </button>

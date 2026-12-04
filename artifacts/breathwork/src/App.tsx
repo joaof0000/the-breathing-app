@@ -11,6 +11,7 @@ import { isNative, syncSystemBars, refreshReminder } from './lib/native';
 import { useX } from './i18n/extra';
 import BellyBreathingScreen from './components/BellyBreathingScreen';
 import BreathScienceScreen from './components/BreathScienceScreen';
+import TechniqueLibrary from './components/TechniqueLibrary';
 import { loadProfile } from './hooks/useProfile';
 import { loadLastTech } from './hooks/useSessionStorage';
 import { LangProvider, useLang } from './i18n/LangContext';
@@ -45,7 +46,7 @@ function LangToggle() {
   );
 }
 
-type Page = 'welcome' | 'belly' | 'science' | 'goal' | 'session';
+type Page = 'welcome' | 'belly' | 'science' | 'goal' | 'session' | 'library';
 
 function AppInner() {
   const [page, setPage] = useState<Page>(() => {
@@ -57,10 +58,11 @@ function AppInner() {
   const [profile,      setProfile]      = useState(() => loadProfile());
   const [lastTech,     setLastTech]     = useState<string | null>(() => loadLastTech());
   const [scienceFrom,  setScienceFrom]  = useState<'belly' | 'goal'>('goal');
+  const [libQuery,     setLibQuery]     = useState('');
 
-  const handleWelcomeDone = () => {
+  const handleWelcomeDone = (pref?: string) => {
     setProfile(loadProfile());
-    setPage('goal');
+    setPage(pref === 'learn' ? 'belly' : 'goal');
   };
 
   const handleSelectTech = (tech: string | null, goalKey?: string) => {
@@ -87,6 +89,7 @@ function AppInner() {
   };
 
   const { resolvedTheme } = useTheme();
+  useEffect(() => { window.scrollTo(0, 0); }, [page]);
   useEffect(() => { syncSystemBars(resolvedTheme !== 'light'); }, [resolvedTheme]);
   useEffect(() => { void refreshReminder(); }, []);
 
@@ -102,6 +105,7 @@ function AppInner() {
         case 'session': window.dispatchEvent(new Event('breathwork:back')); break;
         case 'science': setPage(scienceFromRef.current); break;
         case 'belly':   setPage('goal'); break;
+        case 'library': setPage('goal'); break;
         case 'welcome': void CapApp.exitApp(); break;
         default:        void CapApp.exitApp();
       }
@@ -133,6 +137,12 @@ function AppInner() {
           onContinue={() => setPage('goal')}
           onSkip={() => setPage('goal')}
         />
+      ) : page === 'library' ? (
+        <TechniqueLibrary
+          initialQuery={libQuery}
+          onClose={() => setPage('goal')}
+          onStart={tech => handleSelectTech(tech)}
+        />
       ) : page === 'goal' ? (
         <GoalScreen
           onSelectTech={handleSelectTech}
@@ -144,6 +154,7 @@ function AppInner() {
           onProfileUpdate={() => setProfile(loadProfile())}
           onLearnMore={() => { setScienceFrom('goal'); setPage('belly'); }}
           onReset={handleReset}
+          onExplore={q => { setLibQuery(q ?? ''); setPage('library'); }}
         />
       ) : (
         <SessionScreen

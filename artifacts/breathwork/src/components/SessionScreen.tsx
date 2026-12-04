@@ -21,6 +21,8 @@ import BackupPanel from './BackupPanel';
 import ReminderPanel from './ReminderPanel';
 import CoachPanel from './CoachPanel';
 import { INTENSE_TECHS, levelOf } from '../data/safety';
+import { metaOf } from '../data/techMeta';
+import TechniqueLibrary from './TechniqueLibrary';
 import { useX } from '../i18n/extra';
 import { useSessionStorage, addJournal, calcStreak, loadSessions } from '../hooks/useSessionStorage';
 import { generateShareCard, shareCard } from '../hooks/useShareCard';
@@ -125,7 +127,28 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
   useEffect(() => { volRef.current = volume; }, [volume]);
 
   const getVolume = useCallback(() => volRef.current / 100, []);
-  const audio = useAudio(getVolume);
+  const [tonesOn, setTonesOn] = useState(() => { try { return localStorage.getItem('breathwork_tones_v1') !== '0'; } catch { return true; } });
+  const tonesRef = useRef(tonesOn);
+  useEffect(() => { tonesRef.current = tonesOn; try { localStorage.setItem('breathwork_tones_v1', tonesOn ? '1' : '0'); } catch { /* */ } }, [tonesOn]);
+  const getToneVolume = useCallback(() => (tonesRef.current ? volRef.current / 100 : 0), []);
+  const [eyesClosed, setEyesClosed] = useState(() => { try { return localStorage.getItem('breathwork_eyes_v1') === '1'; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem('breathwork_eyes_v1', eyesClosed ? '1' : '0'); } catch { /* */ } }, [eyesClosed]);
+  const [eyesPeek, setEyesPeek] = useState(false);
+  const [highContrast, setHighContrast] = useState(() => { try { return localStorage.getItem('breathwork_contrast_v1') === '1'; } catch { return false; } });
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-contrast', highContrast);
+    try { localStorage.setItem('breathwork_contrast_v1', highContrast ? '1' : '0'); } catch { /* */ }
+  }, [highContrast]);
+  useEffect(() => {
+    if (!eyesPeek) return;
+    const id = setTimeout(() => setEyesPeek(false), 4500);
+    return () => clearTimeout(id);
+  }, [eyesPeek]);
+  const [libOpen, setLibOpen] = useState(false);
+  const libOpenRef = useRef(false);
+  useEffect(() => { libOpenRef.current = libOpen; }, [libOpen]);
+  const [intentionOpen, setIntentionOpen] = useState(false);
+  const audio = useAudio(getToneVolume);
   const music = useSessionMusic(goalKey ?? null);
   const bgAudio = useBackgroundAudio(getVolume);
   const voiceCues = useVoiceCues(getVolume);
@@ -228,7 +251,11 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
   const handleBackRef = useRef(handleBack);
   useEffect(() => { handleBackRef.current = handleBack; }, [handleBack]);
   useEffect(() => {
-    const onBack = () => handleBackRef.current();
+    const onBack = () => {
+      // Back closes the technique sheet / eyes-closed controls first, then leaves the session.
+      if (libOpenRef.current) { setLibOpen(false); return; }
+      handleBackRef.current();
+    };
     window.addEventListener('breathwork:back', onBack);
     return () => window.removeEventListener('breathwork:back', onBack);
   }, []);
@@ -730,6 +757,21 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
         </div>
       )}
 
+      {running && eyesClosed && tech !== 'wimhof' && !journalMode && (
+        <div className="eyes-overlay" onClick={() => setEyesPeek(true)} role="button" tabIndex={0}
+          onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setEyesPeek(true); }}
+          aria-label={x.snd.eyesHint}>
+          <div className="eyes-phase" aria-live="polite">{paused ? x.pause.paused : phaseName}</div>
+          <div className="eyes-count">{countdown}</div>
+          {eyesPeek && (
+            <div className="eyes-controls" onClick={e => e.stopPropagation()}>
+              {tech !== 'wimhof' && <button className="eyes-btn" onClick={() => { togglePause(); setEyesPeek(true); }}>{paused ? x.pause.resume : x.pause.pause}</button>}
+              <button className="eyes-btn eyes-btn-stop" onClick={() => { setEyesPeek(false); stopSession(); }}>{t.ring.stop}</button>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="page2-scroll">
         <div className="wrap">
           <h1>
@@ -737,30 +779,40 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
             Breathwork
           </h1>
 
-          {!running && (<div className="tabs-row">
-            <div className="tabs" ref={tabsRef}>
-              {TABS.map(tab => (
-                <button
-                  key={tab.id}
-                  className={`tab ${tech === tab.id ? 'on' : ''}`}
-                  data-t={tab.id}
-                  onClick={() => activateTech(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
+          {!running && (
+            <div className="tech-head">
+              <div className="tech-head-text">
+                <div className="tech-head-name">{techLabel}</div>
+                <div className="tech-head-sub">
+                  <span className={`level-chip level-${levelOf(tech)}`}>{x.level[levelOf(tech)]}</span>
+                  <span>{x.lib.styles[metaOf(tech).style]}</span>
+                </div>
+              </div>
+              <button className="change-tech" onClick={() => setLibOpen(true)}>{x.lib.change}</button>
+              <button
+                className={`tech-info-btn${infoOpen ? ' tech-info-btn-on' : ''}`}
+                onClick={() => setInfoOpen(o => !o)}
+                title={infoOpen ? t.session.hideInfo : t.session.howWorks}
+                aria-label={infoOpen ? t.session.hideInfo : t.session.howWorks}
+              >
+                ⓘ
+              </button>
             </div>
-            <button
-              className={`tech-info-btn${infoOpen ? ' tech-info-btn-on' : ''}`}
-              onClick={() => setInfoOpen(o => !o)}
-              title={infoOpen ? t.session.hideInfo : t.session.howWorks}
-              aria-label={infoOpen ? t.session.hideInfo : t.session.howWorks}
-            >
-              ⓘ
-            </button>
-          </div>)}
+          )}
 
-          {isIdle && (
+          {libOpen && (
+            <TechniqueLibrary
+              mode="sheet"
+              currentTech={tech}
+              onClose={() => setLibOpen(false)}
+              onStart={id => { setLibOpen(false); activateTech(id); }}
+            />
+          )}
+
+          {isIdle && !intentionOpen && !intention && (
+            <button className="intention-add" onClick={() => setIntentionOpen(true)}>{x.snd.addIntention}</button>
+          )}
+          {isIdle && (intentionOpen || !!intention) && (
             <div className="intention-block">
               <div className="intention-header">
                 <span className="intention-title">
@@ -818,7 +870,6 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
             </div>
           )}
 
-          {isIdle && <div className={`level-chip level-${levelOf(tech)}`}>{x.level[levelOf(tech)]}</div>}
           {isIdle && INTENSE_TECHS.includes(tech) && (
             <div className="safety-banner">⚠ {x.safety.banner}</div>
           )}
@@ -887,6 +938,18 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
               ⚙ {x.common.settings} {settingsOpen ? '▲' : '▼'}
             </button>
             {settingsOpen && (<div className="settings-panel">
+            <div className="snd-title">{x.snd.title}</div>
+            <div className="snd-chips" role="group" aria-label={x.snd.title}>
+              <button className={`snd-chip${voiceCues.enabled ? ' on' : ''}`} aria-pressed={voiceCues.enabled} onClick={() => voiceCues.setEnabled(!voiceCues.enabled)}>🗣 {x.snd.voice}</button>
+              <button className={`snd-chip${tonesOn ? ' on' : ''}`} aria-pressed={tonesOn} onClick={() => setTonesOn(v => !v)}>🔔 {x.snd.tones}</button>
+              <button className={`snd-chip${bgAudio.enabled ? ' on' : ''}`} aria-pressed={bgAudio.enabled} disabled={music.enabled} onClick={toggleBackgroundAudio}>🌿 {x.snd.ambient}</button>
+              <button className={`snd-chip${haptics ? ' on' : ''}`} aria-pressed={haptics} onClick={() => { const v = !haptics; setHaptics(v); setHapticsEnabled(v); if (v) haptic('inhale'); }}>📳 {x.snd.haptics}</button>
+            </div>
+            <div className="snd-chips">
+              <button className={`snd-chip${eyesClosed ? ' on' : ''}`} aria-pressed={eyesClosed} onClick={() => setEyesClosed(v => !v)}>🌑 {x.snd.eyes}</button>
+              <button className={`snd-chip${highContrast ? ' on' : ''}`} aria-pressed={highContrast} onClick={() => setHighContrast(v => !v)}>◐ {x.snd.contrast}</button>
+            </div>
+            <div className="snd-hint">{x.snd.eyesHint}</div>
             <div className="opt-row opt-vol-row">
               <span className="opt-label">{t.session.volume}</span>
               <input type="range" min={0} max={100} value={volume} className="vol-slider" onChange={e => setVolume(+e.target.value)} />

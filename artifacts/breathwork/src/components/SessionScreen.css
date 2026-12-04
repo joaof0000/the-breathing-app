@@ -754,3 +754,49 @@ h1 {
 .level-gentle { color: #9bd4a8; border-color: rgba(155,212,168,.4); }
 .level-intermediate { color: #e5c36a; border-color: rgba(229,195,106,.4); }
 .level-advanced { color: #e59a8a; border-color: rgba(229,154,138,.45); }
+
+/* Technique header (replaces the long tab strip) */
+.tech-head { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; text-align: left; }
+.tech-head-text { flex: 1; min-width: 0; }
+.tech-head-name { font-family: 'Cormorant Garamond', serif; font-size: 28px; line-height: 1.1; color: var(--text); }
+.tech-head-sub { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--dim); }
+.tech-head-sub .level-chip { margin: 0; }
+.change-tech {
+  min-height: 44px; padding: 0 16px; border-radius: 999px; background: transparent; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--gold); color: var(--gold); font: inherit; font-size: 13px;
+}
+.intention-add { display: block; margin: 4px auto 0; min-height: 44px; background: none; border: 0; color: var(--gold); font: inherit; font-size: 13px; cursor: pointer; opacity: .85; }
+
+/* Sound & feel quick switches */
+.snd-title { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin: 0 0 8px; }
+.snd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.snd-chip {
+  min-height: 44px; padding: 0 14px; border-radius: 999px; background: transparent; cursor: pointer;
+  border: 1px solid var(--bdr); color: var(--dim); font: inherit; font-size: 13px;
+}
+.snd-chip.on { background: rgba(229,169,60,.16); border-color: var(--gold); color: var(--text); }
+.snd-chip:disabled { opacity: .4; cursor: default; }
+.snd-hint { font-size: 11px; color: var(--faint); margin: 2px 0 14px; line-height: 1.4; }
+
+/* Eyes-closed mode: almost black, just the phase and the count */
+.eyes-overlay {
+  position: fixed; inset: 0; z-index: 50; background: #000; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; cursor: pointer; text-align: center;
+}
+.eyes-phase { font-family: 'Cormorant Garamond', serif; font-size: 44px; color: rgba(229,169,60,.55); letter-spacing: .08em; }
+.eyes-count { font-size: 64px; font-weight: 300; color: rgba(245,240,232,.35); }
+.eyes-controls { position: absolute; bottom: calc(var(--sab) + 56px); display: flex; gap: 14px; }
+.eyes-btn {
+  min-height: 52px; min-width: 120px; border-radius: 999px; background: rgba(255,255,255,.08); cursor: pointer;
+  border: 1px solid rgba(255,255,255,.25); color: #f5f0e8; font: inherit; font-size: 16px;
+}
+.eyes-btn-stop { border-color: rgba(229,154,138,.6); color: #e59a8a; }
+
+/* High-contrast option */
+html[data-contrast] { --text: #FFFFFF; --dim: #EADFC9; --faint: #CDBFA4; --bdr: rgba(255,214,120,.65); }
+html[data-contrast] .phase-name, html[data-contrast] .countdown { text-shadow: none; color: #fff; }
+.level-chip { white-space: nowrap; }
+.tech-head { flex-wrap: wrap; row-gap: 8px; }
+.tech-head-text { flex: 1 1 100%; }
+.tech-head .change-tech { margin-left: 0; }
+.tech-head .tech-info-btn { margin-left: auto; }

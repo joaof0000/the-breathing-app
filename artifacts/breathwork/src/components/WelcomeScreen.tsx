@@ -1,16 +1,22 @@
 import { useState, useRef, useEffect } from 'react';
 import { saveProfile, loadProfile } from '../hooks/useProfile';
 import { useLang } from '../i18n/LangContext';
+import { useX } from '../i18n/extra';
 import './WelcomeScreen.css';
 
 interface Props {
-  onContinue: () => void;
+  onContinue: (pref?: string) => void;
 }
+
+export const PREF_KEY = 'breathwork_pref_v1';
+const PREFS = ['calm', 'sleep', 'focus', 'energy', 'learn', 'explore'] as const;
 
 export default function WelcomeScreen({ onContinue }: Props) {
   const { t } = useLang();
   const existingName = loadProfile().name;
   const [name, setName] = useState(existingName || '');
+  const hx = useX().home;
+  const [pref, setPref] = useState<string>(() => { try { return localStorage.getItem(PREF_KEY) || ''; } catch { return ''; } });
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -24,7 +30,8 @@ export default function WelcomeScreen({ onContinue }: Props) {
       const existing = loadProfile();
       saveProfile({ ...existing, name: trimmed });
     }
-    onContinue();
+    try { if (pref) localStorage.setItem(PREF_KEY, pref); } catch { /* */ }
+    onContinue(pref || undefined);
   };
 
   return (
@@ -57,6 +64,13 @@ export default function WelcomeScreen({ onContinue }: Props) {
             maxLength={40}
             autoComplete="given-name"
           />
+          <div className="welcome-q">{hx.welcomeQ}</div>
+          <div className="welcome-prefs" role="group" aria-label={hx.welcomeQ}>
+            {PREFS.map(k => (
+              <button key={k} type="button" className={`welcome-pref${pref === k ? ' on' : ''}`} aria-pressed={pref === k}
+                onClick={() => setPref(pref === k ? '' : k)}>{hx.opts[k]}</button>
+            ))}
+          </div>
           <button className="welcome-btn" onClick={handleBegin}>
             {t.welcome.begin}
           </button>

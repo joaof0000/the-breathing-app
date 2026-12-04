@@ -54,6 +54,20 @@ interface Content {
   cta: string;
 }
 
+const SOURCES: ({ name: string; url: string } | null)[] = [
+  { name: 'Zaccaro et al., 2018', url: 'https://pubmed.ncbi.nlm.nih.gov/30245619/' },
+  { name: 'Lundberg et al., 1996', url: 'https://pubmed.ncbi.nlm.nih.gov/8971255/' },
+  { name: 'Ma et al., 2017', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5455070/' },
+  { name: 'Meta-analysis, 2019', url: 'https://pubmed.ncbi.nlm.nih.gov/31331557/' },
+  { name: 'Tsuji et al., 1994', url: 'https://pubmed.ncbi.nlm.nih.gov/8044959/' },
+  { name: 'Zaccaro et al., 2018', url: 'https://pubmed.ncbi.nlm.nih.gov/30245619/' },
+  { name: 'Kox et al., 2014', url: 'https://pubmed.ncbi.nlm.nih.gov/24799686/' },
+  null,
+  { name: 'Balban et al., 2023', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947/' },
+  { name: 'StatPearls', url: 'https://www.ncbi.nlm.nih.gov/books/NBK482414/' },
+];
+const SRC_WORD: Record<Lang, string> = { en: 'Source', pt: 'Fonte', es: 'Fuente' };
+
 const CONTENT: Record<Lang, Content> = {
   en: {
     back: '← Back',
@@ -64,63 +78,63 @@ const CONTENT: Record<Lang, Content> = {
     reasons: [
       {
         icon: '⚡',
-        title: 'You Can Control Your Nervous System',
-        body: 'Breathing is the only autonomic function — heart rate, digestion, immune response — that you can voluntarily override. A single slow exhale activates the vagus nerve and shifts you from fight-or-flight to rest-and-digest within seconds.',
-        stat: 'Effect felt in under 90 seconds',
+        title: 'You Can Influence Your Nervous System',
+        body: 'Breathing is the one automatic function you can also control on purpose. A systematic review of slow breathing (under 10 breaths a minute) links it to higher heart rate variability, more parasympathetic (\'rest-and-digest\') activity, and less anxiety, depression and anger.',
+        stat: 'Slow breathing → calmer body (15-study review)',
       },
       {
         icon: '🧠',
-        title: 'Sharper Focus & Cognition',
-        body: 'Nasal breathing produces nitric oxide, a vasodilator that widens blood vessels. Studies show this increases oxygenation to the prefrontal cortex — your seat of rational thought, planning, and focus — by up to 18%.',
-        stat: 'Up to 18% more O₂ to the brain',
+        title: 'Nasal Breathing & Oxygen',
+        body: 'Air through the nose picks up nitric oxide made in the nasal passages. In a small 1996 study, healthy volunteers had about 10% higher blood oxygen tension when breathing through the nose than through the mouth.',
+        stat: 'About 10% higher blood oxygen vs mouth breathing',
       },
       {
         icon: '💆',
         title: 'Stress & Anxiety Relief',
-        body: 'The exhale is your body\'s built-in off-switch for stress. Extending the exhale longer than the inhale activates the parasympathetic nervous system, suppresses the amygdala (threat center), and measurably lowers cortisol — the primary stress hormone.',
-        stat: 'Cortisol drops within one session',
+        body: 'In an 8-week trial (20 sessions), diaphragmatic breathing lowered the stress hormone cortisol and improved attention and mood compared with a control group.',
+        stat: 'Lower cortisol after 8 weeks of practice',
       },
       {
         icon: '❤️',
         title: 'Lower Blood Pressure',
-        body: 'Coherent breathing at 5.5 breaths per minute synchronises heart, lungs, and brain in a state called resonance. Clinical trials show this lowers systolic blood pressure by 5–10 mmHg within a single session and produces lasting reductions with daily practice.',
-        stat: '5–10 mmHg reduction per session',
+        body: 'A meta-analysis of 17 trials found slow breathing lowered systolic blood pressure by about 5.6 mmHg and diastolic by about 3 mmHg on average. The effect is modest and varies between studies.',
+        stat: 'About 5–6 mmHg average drop (17 trials)',
       },
       {
         icon: '📈',
-        title: 'Better Heart Rate Variability',
-        body: 'HRV — the variation in time between heartbeats — is one of the strongest predictors of lifespan and resilience. Slow diaphragmatic breathing is the most potent non-pharmaceutical way to increase HRV, training your heart to respond flexibly to any demand.',
-        stat: 'The best predictor of longevity',
+        title: 'Heart Rate Variability',
+        body: 'HRV is the variation in time between heartbeats. In the Framingham study of 736 older adults, lower HRV was linked to a higher risk of death. Slow breathing raises HRV in the moment; whether that adds years has not been proven.',
+        stat: 'Low HRV is linked to higher mortality risk',
       },
       {
         icon: '😴',
-        title: 'Deeper Sleep',
-        body: 'Mouth-breathing during sleep reduces sleep quality by disrupting oxygen and CO₂ balance, causing micro-arousals and snoring. Nasal breathing + slow diaphragmatic practice before bed activates the parasympathetic state that is required for slow-wave sleep.',
-        stat: 'Nasal breathing = 25% more REM',
+        title: 'Wind Down for Sleep',
+        body: 'Slow breathing lowers arousal and promotes relaxation, which is why it is a popular bedtime routine. Direct evidence on sleep quality is still limited, so treat it as a helpful habit, not a cure.',
+        stat: 'Lowers arousal: a good wind-down',
       },
       {
         icon: '🛡️',
-        title: 'Stronger Immune Function',
-        body: 'Nitric oxide produced in the nasal passages has potent antiviral and antibacterial properties. Wim Hof studies (Radboud University, 2014) demonstrated that conscious breathing directly activates the immune system — subjects produced significantly fewer inflammatory markers when injected with endotoxin.',
-        stat: 'Peer-reviewed: immune modulation confirmed',
+        title: 'Immune Function',
+        body: 'In a 2014 Radboud University study, 12 men trained for 10 days in breathing, cold exposure and meditation. After an endotoxin injection they had a weaker inflammatory response than 12 untrained men. It was a small study and a combined training, so breathing alone is not proven.',
+        stat: 'Peer-reviewed, small study (PNAS, 2014)',
       },
       {
         icon: '🔥',
-        title: 'More Energy',
-        body: 'Power breathing techniques (Bhastrika, Kapalabhati, Wim Hof) stimulate the sympathetic nervous system, increase cellular oxygen delivery, and generate internal heat through thermogenesis. Practitioners report a natural energy surge equivalent to two cups of coffee — without the crash.',
-        stat: 'Mitochondrial output increases measurably',
+        title: 'Energy & Alertness',
+        body: 'Power-breathing techniques (Bhastrika, Kapalabhati, Wim Hof) are stimulating rather than calming, and many people feel alert afterwards. Research on lasting energy is limited. Skip them before bed, and if you have heart conditions or are pregnant.',
+        stat: 'Felt effect; limited research',
       },
       {
         icon: '😌',
-        title: 'Emotional Regulation & Mood',
-        body: 'The amygdala — the brain\'s alarm centre — is directly calmed by slow, extended exhales. Bhramari humming has been shown in EEG studies to reduce amygdala activation and lower salivary cortisol. Regular practice literally rewires emotional reactivity over weeks.',
-        stat: 'Amygdala activity reduced in minutes',
+        title: 'Mood & Emotional Regulation',
+        body: 'In a 2023 Stanford-led randomized study, 5 minutes a day of cyclic sighing (a long, slow exhale) improved mood more than mindfulness meditation over one month.',
+        stat: 'Better mood in 5 min a day (2023 study)',
       },
       {
         icon: '🌬️',
-        title: 'Higher CO₂ Tolerance',
-        body: 'Contrary to popular belief, the urge to breathe is triggered by rising CO₂ — not falling O₂. Most people have poor CO₂ tolerance and over-breathe chronically, keeping them anxious and reactive. Training tolerance through breath holds and slow breathing builds a calmer, more resilient baseline.',
-        stat: 'The hidden key to calm',
+        title: 'Understanding CO₂',
+        body: 'In healthy people the urge to breathe is driven mainly by rising CO₂ (and the acidity it causes) sensed in the brainstem, not by falling oxygen. That is why a breath hold feels urgent long before oxygen runs low.',
+        stat: 'CO₂, not O₂, drives the urge to breathe',
       },
     ],
     diaphTitle: 'How to Breathe from Your Diaphragm',
@@ -155,7 +169,7 @@ const CONTENT: Record<Lang, Content> = {
     diaphMistake: 'Pulling the stomach in on the inhale. This is the opposite of what you want. On the inhale the belly softens and expands outward as the diaphragm descends. On the exhale, the belly draws back in as the diaphragm rises.',
     diaphPracticeTitle: 'Building the habit',
     diaphPractice: 'Practise 5 minutes lying down every day for one week. Within 7 days your resting breathing pattern will begin to shift automatically — even during stress. This is the single highest-leverage habit in the entire app.',
-    scienceNote: 'References: Zelano et al. (2016), Russo et al. (2017), Kox et al. (2014), Lehrer & Gevirtz (2014), McKeown (2015), Nestor (2020)',
+    scienceNote: 'Each card links to its source study. Findings come from small or mixed studies and are not medical advice.',
     videosTitle: 'Watch & Learn',
     videos: [
       { title: 'Breathing & the nervous system', sub: 'How breath directly controls stress & calm' },
@@ -175,63 +189,63 @@ const CONTENT: Record<Lang, Content> = {
     reasons: [
       {
         icon: '⚡',
-        title: 'Você Pode Controlar Seu Sistema Nervoso',
-        body: 'A respiração é a única função autônoma — frequência cardíaca, digestão, resposta imune — que você pode anular voluntariamente. Uma única expiração lenta ativa o nervo vago e muda você do estado de luta-ou-fuga para o descanso-e-digestão em segundos.',
-        stat: 'Efeito sentido em menos de 90 segundos',
+        title: 'Você Pode Influenciar Seu Sistema Nervoso',
+        body: 'A respiração é a única função automática que você também pode controlar de propósito. Uma revisão sistemática da respiração lenta (menos de 10 por minuto) a associa a maior variabilidade da frequência cardíaca, mais atividade parassimpática e menos ansiedade, depressão e raiva.',
+        stat: 'Respiração lenta → corpo mais calmo (revisão de 15 estudos)',
       },
       {
         icon: '🧠',
-        title: 'Foco e Cognição Aprimorados',
-        body: 'A respiração nasal produz óxido nítrico, um vasodilatador que alarga os vasos sanguíneos. Estudos mostram que isso aumenta a oxigenação do córtex pré-frontal — sua sede de pensamento racional, planejamento e foco — em até 18%.',
-        stat: 'Até 18% mais O₂ para o cérebro',
+        title: 'Respiração Nasal e Oxigênio',
+        body: 'O ar que passa pelo nariz recebe óxido nítrico produzido nas vias nasais. Em um pequeno estudo de 1996, voluntários saudáveis tiveram cerca de 10% mais tensão de oxigênio no sangue respirando pelo nariz do que pela boca.',
+        stat: 'Cerca de 10% mais oxigênio no sangue vs. boca',
       },
       {
         icon: '💆',
         title: 'Alívio do Estresse e Ansiedade',
-        body: 'A expiração é o interruptor natural do seu corpo para o estresse. Prolongar a expiração mais do que a inspiração ativa o sistema nervoso parassimpático, suprime a amígdala (centro de ameaças) e reduz o cortisol — o principal hormônio do estresse — de forma mensurável.',
-        stat: 'Cortisol cai em uma única sessão',
+        body: 'Em um ensaio de 8 semanas (20 sessões), a respiração diafragmática reduziu o cortisol, o hormônio do estresse, e melhorou a atenção e o humor em comparação com o grupo controle.',
+        stat: 'Menos cortisol após 8 semanas de prática',
       },
       {
         icon: '❤️',
         title: 'Pressão Arterial Mais Baixa',
-        body: 'A respiração coerente a 5,5 respirações por minuto sincroniza coração, pulmões e cérebro em um estado chamado ressonância. Ensaios clínicos mostram que isso reduz a pressão sistólica em 5–10 mmHg em uma única sessão, com reduções duradouras com prática diária.',
-        stat: 'Redução de 5–10 mmHg por sessão',
+        body: 'Uma meta-análise de 17 ensaios mostrou que a respiração lenta reduziu a pressão sistólica em cerca de 5,6 mmHg e a diastólica em cerca de 3 mmHg, em média. O efeito é modesto e varia entre estudos.',
+        stat: 'Queda média de 5–6 mmHg (17 ensaios)',
       },
       {
         icon: '📈',
-        title: 'Melhor Variabilidade da Frequência Cardíaca',
-        body: 'A VFC — variação no tempo entre batimentos cardíacos — é um dos preditores mais fortes de longevidade e resiliência. A respiração diafragmática lenta é a forma não farmacêutica mais potente de aumentá-la, treinando seu coração para responder com flexibilidade a qualquer demanda.',
-        stat: 'O melhor preditor de longevidade',
+        title: 'Variabilidade da Frequência Cardíaca',
+        body: 'A VFC é a variação no tempo entre os batimentos. No estudo de Framingham com 736 idosos, VFC mais baixa esteve ligada a maior risco de morte. A respiração lenta aumenta a VFC no momento; que isso acrescente anos de vida não foi provado.',
+        stat: 'VFC baixa está ligada a maior risco de morte',
       },
       {
         icon: '😴',
-        title: 'Sono Mais Profundo',
-        body: 'A respiração pela boca durante o sono reduz a qualidade do sono ao perturbar o equilíbrio de O₂ e CO₂, causando micro-despertares e ronco. A respiração nasal e a prática diafragmática antes de dormir ativam o estado parassimpático necessário para o sono de ondas lentas.',
-        stat: 'Respiração nasal = 25% mais sono REM',
+        title: 'Relaxar para Dormir',
+        body: 'A respiração lenta reduz a ativação e promove relaxamento, por isso é uma rotina popular antes de dormir. A evidência direta sobre qualidade do sono ainda é limitada: trate como um bom hábito, não como cura.',
+        stat: 'Reduz a ativação: bom para desacelerar',
       },
       {
         icon: '🛡️',
-        title: 'Função Imune Mais Forte',
-        body: 'O óxido nítrico produzido nas passagens nasais tem propriedades antivirais e antibacterianas potentes. Estudos de Wim Hof (Universidade Radboud, 2014) demonstraram que a respiração consciente ativa diretamente o sistema imune — os sujeitos produziram significativamente menos marcadores inflamatórios ao receber endotoxina.',
-        stat: 'Revisado por pares: modulação imune confirmada',
+        title: 'Função Imune',
+        body: 'Em um estudo de 2014 da Universidade Radboud, 12 homens treinaram por 10 dias respiração, exposição ao frio e meditação. Após uma injeção de endotoxina, tiveram resposta inflamatória mais fraca que 12 homens sem treino. Foi um estudo pequeno e com treino combinado, então a respiração isolada não está provada.',
+        stat: 'Revisado por pares, estudo pequeno (PNAS, 2014)',
       },
       {
         icon: '🔥',
-        title: 'Mais Energia',
-        body: 'As técnicas de respiração energética (Bhastrika, Kapalabhati, Wim Hof) estimulam o sistema nervoso simpático, aumentam a entrega celular de oxigênio e geram calor interno por termogênese. Os praticantes relatam um aumento de energia natural equivalente a dois cafés — sem o colapso.',
-        stat: 'Produção mitocondrial aumenta mensuralmente',
+        title: 'Energia e Alerta',
+        body: 'As técnicas de respiração energética (Bhastrika, Kapalabhati, Wim Hof) estimulam em vez de acalmar, e muitas pessoas se sentem alertas depois. A pesquisa sobre energia duradoura é limitada. Evite antes de dormir, e se tiver problemas cardíacos ou estiver grávida.',
+        stat: 'Efeito sentido; pesquisa limitada',
       },
       {
         icon: '😌',
-        title: 'Regulação Emocional e Humor',
-        body: 'A amígdala — o centro de alarme do cérebro — é diretamente acalmada por expirações lentas e prolongadas. O zumbido do Bhramari demonstrou em estudos de EEG reduzir a ativação da amígdala e diminuir o cortisol salivar. A prática regular literalmente reconfigura a reatividade emocional ao longo de semanas.',
-        stat: 'Atividade da amígdala reduzida em minutos',
+        title: 'Humor e Regulação Emocional',
+        body: 'Em um estudo randomizado de 2023 liderado por Stanford, 5 minutos por dia de suspiro cíclico (expiração longa e lenta) melhoraram o humor mais do que a meditação mindfulness ao longo de um mês.',
+        stat: 'Melhor humor com 5 min por dia (estudo de 2023)',
       },
       {
         icon: '🌬️',
-        title: 'Maior Tolerância ao CO₂',
-        body: 'Ao contrário do que se acredita, a vontade de respirar é desencadeada pelo aumento do CO₂ — não pela queda do O₂. A maioria das pessoas tem baixa tolerância ao CO₂ e respira demais cronicamente, mantendo-se ansiosa e reativa. Treinar a tolerância através de retenções e respirações lentas constrói uma base mais calma e resiliente.',
-        stat: 'A chave oculta para a calma',
+        title: 'Entendendo o CO₂',
+        body: 'Em pessoas saudáveis, a vontade de respirar é causada principalmente pelo aumento do CO₂ (e da acidez que ele causa) detectado no tronco cerebral, não pela queda do oxigênio. Por isso uma retenção parece urgente muito antes de o oxigênio ficar baixo.',
+        stat: 'O CO₂, não o O₂, causa a vontade de respirar',
       },
     ],
     diaphTitle: 'Como Respirar Pelo Diafragma',
@@ -266,7 +280,7 @@ const CONTENT: Record<Lang, Content> = {
     diaphMistake: 'Puxar o estômago para dentro ao inspirar. Isso é o oposto do que você quer. Na inspiração, a barriga amolece e se expande para fora enquanto o diafragma desce. Na expiração, a barriga se retrai enquanto o diafragma sobe.',
     diaphPracticeTitle: 'Construindo o hábito',
     diaphPractice: 'Pratique 5 minutos deitado todos os dias durante uma semana. Em 7 dias, seu padrão de respiração em repouso começará a mudar automaticamente — mesmo durante o estresse. Este é o hábito de maior alavancagem em todo o aplicativo.',
-    scienceNote: 'Referências: Zelano et al. (2016), Russo et al. (2017), Kox et al. (2014), Lehrer & Gevirtz (2014), McKeown (2015), Nestor (2020)',
+    scienceNote: 'Cada cartão leva ao estudo de origem. Os resultados vêm de estudos pequenos ou mistos e não são aconselhamento médico.',
     videosTitle: 'Assista e Aprenda',
     videos: [
       { title: 'Respiração e sistema nervoso', sub: 'Como a respiração controla o estresse e a calma' },
@@ -286,63 +300,63 @@ const CONTENT: Record<Lang, Content> = {
     reasons: [
       {
         icon: '⚡',
-        title: 'Puedes Controlar Tu Sistema Nervioso',
-        body: 'La respiración es la única función autónoma — frecuencia cardíaca, digestión, respuesta inmune — que puedes anular voluntariamente. Una sola exhalación lenta activa el nervio vago y te cambia de lucha-o-huida a descanso-y-digestión en segundos.',
-        stat: 'Efecto en menos de 90 segundos',
+        title: 'Puedes Influir en Tu Sistema Nervioso',
+        body: 'La respiración es la única función automática que también puedes controlar a propósito. Una revisión sistemática de la respiración lenta (menos de 10 por minuto) la vincula con mayor variabilidad de la frecuencia cardíaca, más actividad parasimpática y menos ansiedad, depresión e ira.',
+        stat: 'Respiración lenta → cuerpo más calmado (revisión de 15 estudios)',
       },
       {
         icon: '🧠',
-        title: 'Enfoque y Cognición Mejorados',
-        body: 'La respiración nasal produce óxido nítrico, un vasodilatador que ensancha los vasos sanguíneos. Los estudios muestran que esto aumenta la oxigenación de la corteza prefrontal — tu sede de pensamiento racional, planificación y enfoque — hasta un 18%.',
-        stat: 'Hasta 18% más O₂ al cerebro',
+        title: 'Respiración Nasal y Oxígeno',
+        body: 'El aire que pasa por la nariz recoge óxido nítrico producido en las fosas nasales. En un pequeño estudio de 1996, voluntarios sanos tuvieron cerca de un 10% más de tensión de oxígeno en sangre al respirar por la nariz que por la boca.',
+        stat: 'Cerca de 10% más oxígeno en sangre vs. boca',
       },
       {
         icon: '💆',
         title: 'Alivio del Estrés y la Ansiedad',
-        body: 'La exhalación es el interruptor natural de tu cuerpo para el estrés. Prolongar la exhalación más que la inhalación activa el sistema nervioso parasimpático, suprime la amígdala (centro de amenazas) y reduce el cortisol — la principal hormona del estrés — de manera medible.',
-        stat: 'El cortisol baja en una sola sesión',
+        body: 'En un ensayo de 8 semanas (20 sesiones), la respiración diafragmática redujo el cortisol, la hormona del estrés, y mejoró la atención y el ánimo frente a un grupo control.',
+        stat: 'Menos cortisol tras 8 semanas de práctica',
       },
       {
         icon: '❤️',
         title: 'Presión Arterial Más Baja',
-        body: 'La respiración coherente a 5,5 respiraciones por minuto sincroniza corazón, pulmones y cerebro en un estado llamado resonancia. Los ensayos clínicos muestran que esto reduce la presión sistólica en 5–10 mmHg en una sola sesión, con reducciones duraderas con práctica diaria.',
-        stat: 'Reducción de 5–10 mmHg por sesión',
+        body: 'Un metaanálisis de 17 ensayos halló que la respiración lenta redujo la presión sistólica unos 5,6 mmHg y la diastólica unos 3 mmHg de media. El efecto es modesto y varía entre estudios.',
+        stat: 'Descenso medio de 5–6 mmHg (17 ensayos)',
       },
       {
         icon: '📈',
-        title: 'Mayor Variabilidad de la Frecuencia Cardíaca',
-        body: 'La VFC — la variación en el tiempo entre latidos — es uno de los predictores más fuertes de longevidad y resiliencia. La respiración diafragmática lenta es la forma no farmacéutica más potente de aumentarla, entrenando tu corazón para responder con flexibilidad a cualquier demanda.',
-        stat: 'El mejor predictor de longevidad',
+        title: 'Variabilidad de la Frecuencia Cardíaca',
+        body: 'La VFC es la variación en el tiempo entre latidos. En el estudio de Framingham con 736 adultos mayores, una VFC más baja se asoció con mayor riesgo de muerte. La respiración lenta aumenta la VFC en el momento; que eso añada años no está demostrado.',
+        stat: 'VFC baja se asocia con mayor riesgo de muerte',
       },
       {
         icon: '😴',
-        title: 'Sueño Más Profundo',
-        body: 'Respirar por la boca durante el sueño reduce la calidad del mismo al alterar el equilibrio de O₂ y CO₂, causando microdespertares y ronquidos. La respiración nasal y la práctica diafragmática antes de dormir activan el estado parasimpático necesario para el sueño de ondas lentas.',
-        stat: 'Respiración nasal = 25% más sueño REM',
+        title: 'Relajarte para Dormir',
+        body: 'La respiración lenta reduce la activación y favorece la relajación, por eso es una rutina popular antes de dormir. La evidencia directa sobre la calidad del sueño aún es limitada: trátala como un buen hábito, no como una cura.',
+        stat: 'Reduce la activación: buena para desacelerar',
       },
       {
         icon: '🛡️',
-        title: 'Función Inmune Más Fuerte',
-        body: 'El óxido nítrico producido en las fosas nasales tiene potentes propiedades antivirales y antibacterianas. Los estudios de Wim Hof (Universidad Radboud, 2014) demostraron que la respiración consciente activa directamente el sistema inmune — los sujetos produjeron significativamente menos marcadores inflamatorios al recibir endotoxina.',
-        stat: 'Revisado por pares: modulación inmune confirmada',
+        title: 'Función Inmune',
+        body: 'En un estudio de 2014 de la Universidad Radboud, 12 hombres entrenaron 10 días respiración, exposición al frío y meditación. Tras una inyección de endotoxina tuvieron una respuesta inflamatoria más débil que 12 hombres sin entrenar. Fue un estudio pequeño y con entrenamiento combinado, así que la respiración sola no está demostrada.',
+        stat: 'Revisado por pares, estudio pequeño (PNAS, 2014)',
       },
       {
         icon: '🔥',
-        title: 'Más Energía',
-        body: 'Las técnicas de respiración energética (Bhastrika, Kapalabhati, Wim Hof) estimulan el sistema nervioso simpático, aumentan el suministro celular de oxígeno y generan calor interno mediante la termogénesis. Los practicantes reportan un aumento de energía natural equivalente a dos tazas de café — sin el bajón posterior.',
-        stat: 'La producción mitocondrial aumenta de manera medible',
+        title: 'Energía y Alerta',
+        body: 'Las técnicas de respiración energética (Bhastrika, Kapalabhati, Wim Hof) estimulan en lugar de calmar, y muchas personas se sienten alerta después. La investigación sobre energía duradera es limitada. Evítalas antes de dormir, y si tienes problemas cardíacos o estás embarazada.',
+        stat: 'Efecto percibido; investigación limitada',
       },
       {
         icon: '😌',
-        title: 'Regulación Emocional y Estado de Ánimo',
-        body: 'La amígdala — el centro de alarma del cerebro — se calma directamente con exhalaciones lentas y prolongadas. Se ha demostrado en estudios de EEG que el zumbido Bhramari reduce la activación de la amígdala y disminuye el cortisol salival. La práctica regular literalmente reconfigura la reactividad emocional en semanas.',
-        stat: 'Actividad de la amígdala reducida en minutos',
+        title: 'Ánimo y Regulación Emocional',
+        body: 'En un estudio aleatorizado de 2023 liderado por Stanford, 5 minutos al día de suspiro cíclico (exhalación larga y lenta) mejoraron el ánimo más que la meditación mindfulness durante un mes.',
+        stat: 'Mejor ánimo con 5 min al día (estudio de 2023)',
       },
       {
         icon: '🌬️',
-        title: 'Mayor Tolerancia al CO₂',
-        body: 'Contrariamente a la creencia popular, las ganas de respirar son desencadenadas por el aumento de CO₂ — no por la caída de O₂. La mayoría de las personas tienen baja tolerancia al CO₂ y respiran en exceso crónicamente, manteniéndose ansiosas y reactivas. Entrenar la tolerancia a través de retenciones y respiraciones lentas construye una base más calmada y resiliente.',
-        stat: 'La clave oculta de la calma',
+        title: 'Entendiendo el CO₂',
+        body: 'En personas sanas, las ganas de respirar las provoca sobre todo el aumento de CO₂ (y la acidez que causa) detectado en el tronco encefálico, no la caída de oxígeno. Por eso una retención se siente urgente mucho antes de que el oxígeno baje.',
+        stat: 'El CO₂, no el O₂, provoca las ganas de respirar',
       },
     ],
     diaphTitle: 'Cómo Respirar Desde el Diafragma',
@@ -377,7 +391,7 @@ const CONTENT: Record<Lang, Content> = {
     diaphMistake: 'Meter el estómago hacia adentro al inhalar. Esto es lo contrario de lo que quieres. En la inhalación, el vientre se ablanda y se expande hacia afuera mientras el diafragma desciende. En la exhalación, el vientre se retrae mientras el diafragma asciende.',
     diaphPracticeTitle: 'Construyendo el hábito',
     diaphPractice: 'Practica 5 minutos acostado todos los días durante una semana. En 7 días tu patrón de respiración en reposo comenzará a cambiar automáticamente — incluso durante el estrés. Este es el hábito de mayor apalancamiento en toda la aplicación.',
-    scienceNote: 'Referencias: Zelano et al. (2016), Russo et al. (2017), Kox et al. (2014), Lehrer & Gevirtz (2014), McKeown (2015), Nestor (2020)',
+    scienceNote: 'Cada tarjeta enlaza al estudio de origen. Los resultados vienen de estudios pequeños o mixtos y no son consejo médico.',
     videosTitle: 'Mira y Aprende',
     videos: [
       { title: 'Respiración y sistema nervioso', sub: 'Cómo la respiración controla el estrés y la calma' },
@@ -429,6 +443,11 @@ export default function BreathScienceScreen({ onBack, onContinue, onSkip }: Prop
                 {r.stat && (
                   <div className="bsci-stat">{r.stat}</div>
                 )}
+                {SOURCES[i] && (
+                  <a className="bsci-src" href={SOURCES[i]!.url} target="_blank" rel="noopener noreferrer">
+                    {SRC_WORD[lang]}: {SOURCES[i]!.name} ↗
+                  </a>
+                )}
               </div>
             ))}
           </div>
@@ -437,48 +456,6 @@ export default function BreathScienceScreen({ onBack, onContinue, onSkip }: Prop
         <section className="bsci-section bsci-diaphr">
           <h2 className="bsci-section-title">{c.diaphTitle}</h2>
           <p className="bsci-diaphr-intro">{c.diaphIntro}</p>
-
-          <figure className="bsci-diaphragm-motion" aria-labelledby="bsci-motion-title">
-            <div className="bsci-motion-header">
-              <span className="bsci-motion-kicker">{c.diaphMotionKicker}</span>
-              <span className="bsci-motion-cycle"><i aria-hidden="true" />{c.diaphMotionCycle}</span>
-            </div>
-            <svg viewBox="0 0 360 220" role="img" aria-labelledby="bsci-motion-title bsci-motion-desc">
-              <title id="bsci-motion-title">{c.diaphCaption}</title>
-              <desc id="bsci-motion-desc">{c.diaphCaption}</desc>
-              <defs>
-                <radialGradient id="bsciMotionGlow">
-                  <stop offset="0" stopColor="#f5c979" stopOpacity=".38" />
-                  <stop offset="1" stopColor="#f5c979" stopOpacity="0" />
-                </radialGradient>
-                <linearGradient id="bsciMotionRibbon" x1="0" x2="1">
-                  <stop stopColor="#b96f4b" />
-                  <stop offset=".5" stopColor="#f1bd68" />
-                  <stop offset="1" stopColor="#b96f4b" />
-                </linearGradient>
-              </defs>
-              <circle className="bsci-motion-orb" cx="180" cy="110" r="76" fill="url(#bsciMotionGlow)" />
-              <path className="bsci-motion-air bsci-motion-air-one" d="M22 74 C85 74 99 74 133 94 S194 150 233 126 S280 74 338 74" />
-              <path className="bsci-motion-air bsci-motion-air-two" d="M22 108 C79 108 108 108 140 119 S194 153 230 138 S286 108 338 108" />
-              <g className="bsci-motion-ribbon-group">
-                <path className="bsci-motion-ribbon-glow" d="M31 96 C91 96 116 96 147 111 S198 139 230 118 S281 96 329 96" />
-                <path className="bsci-motion-ribbon" d="M31 96 C91 96 116 96 147 111 S198 139 230 118 S281 96 329 96" />
-                <circle className="bsci-motion-dot" cx="31" cy="96" r="4" />
-              </g>
-              <line className="bsci-motion-guide" x1="180" y1="38" x2="180" y2="186" />
-              <text className="bsci-motion-label bsci-motion-label-exhale" x="180" y="25" textAnchor="middle">
-                {c.anatExhale} · {c.anatDiaphRises}
-              </text>
-              <text className="bsci-motion-label bsci-motion-label-inhale" x="180" y="207" textAnchor="middle">
-                {c.anatInhale} · {c.anatDiaphDescends}
-              </text>
-            </svg>
-            <figcaption>{c.diaphCaption}</figcaption>
-            <div className="bsci-motion-legend" aria-hidden="true">
-              <span><b className="bsci-motion-swatch" />{c.anatInhale.toLowerCase()} · {c.diaphInhaleAction}</span>
-              <span><b className="bsci-motion-swatch bsci-motion-swatch-out" />{c.anatExhale.toLowerCase()} · {c.diaphExhaleAction}</span>
-            </div>
-          </figure>
 
           <div className="bsci-card">
             <h3 className="bsci-card-title">{c.diaphWhatTitle}</h3>

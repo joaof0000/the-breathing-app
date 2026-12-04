@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { GOAL_BUTTONS, GOALS } from '../data/goals';
 import { useLang } from '../i18n/LangContext';
-import heroImg from '../assets/hero.png';
 import { matchIntentionToGoal, timeOfDayGreeting, saveProfile, deleteProfile } from '../hooks/useProfile';
 import { TABS, TECH_LABELS } from '../data/techniques';
 import { useFavorites } from '../hooks/useFavorites';
@@ -157,10 +156,6 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
   return (
     <div className="page1">
       <div className="p1-wrap">
-
-        <div className="p1-hero">
-          <img src={heroImg} alt="Meditation sanctuary" />
-        </div>
 
         <div className="p1-title">Breathwork</div>
 

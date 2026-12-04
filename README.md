@@ -29,14 +29,18 @@ Every push to `main` deploys the website and rebuilds the APK automatically.
 
 The coach panel always gives on-device insights from your history (nothing leaves your phone). To enable the AI version, deploy the small Cloudflare Worker in `worker/`:
 
-1. Cloudflare dashboard → **Workers & Pages → Create → Worker**, name it `breathwork-coach`, deploy, then **Edit code** and paste the contents of `worker/coach.js`. (Or from a terminal: `cd worker && npx wrangler deploy`.)
+1. Cloudflare dashboard → **Workers & Pages → Create → Worker**, deploy, then **Edit code** and paste the contents of `worker/coach.js`. (Or from a terminal: `cd worker && npx wrangler deploy`, which uses the name in `worker/wrangler.toml`.) The live one is named `breathingapp` and runs at `https://breathingapp.joaoifilipe.workers.dev`.
 2. Worker → **Settings → Variables and Secrets** → add a **secret** `ANTHROPIC_API_KEY` (your key from console.anthropic.com).
    Optional variables: `COACH_MODEL` (default `claude-haiku-5-5`, cheap; `claude-opus-5-5` is the most capable but ~40x the cost), `COACH_ALLOWED_ORIGINS` (extra allowed sites, comma-separated).
-3. GitHub → Settings → Secrets and variables → Actions → **Variables** → add `VITE_COACH_URL` = your Worker URL (like `https://breathwork-coach.<you>.workers.dev`). Re-run the deploy so the site and APK pick it up.
+3. GitHub → Settings → Secrets and variables → Actions → **Variables** → add `VITE_COACH_URL` = your Worker URL (the live one is `https://breathingapp.joaoifilipe.workers.dev`). Re-run the deploy so the site and APK pick it up.
 
 Billing: the API is separate from any claude.ai plan. Add a small prepaid credit in the Anthropic console, turn off auto-reload and set a spending limit.
 
 What is sent: anonymous statistics (technique, minutes, mood, time of day) and your optional question. Never your name or notes. The key stays in the Worker.
+
+## Handoff
+
+Current state, where everything lives, and what is still open: see [docs/HANDOFF.md](docs/HANDOFF.md). Ideas and backlog: [ROADMAP.md](ROADMAP.md).
 
 ## Notes
 

@@ -39,20 +39,50 @@ interface Props {
   goalKey?: string;
 }
 
-const INTENTION_ANCHORS = [
-  'To anchor my awareness completely into the present moment.',
-  'To release what no longer serves me with each exhale.',
-  'To meet myself with compassion and without judgment.',
-  'To return to the stillness that is always present beneath thought.',
-  'To breathe life into the version of myself I am becoming.',
-  'To let my nervous system know it is safe.',
-  'To transmute restless energy into focused clarity.',
-  'To practice showing up — one breath at a time.',
-  'To feel, rather than think, my way through this moment.',
-  "To honor my body's intelligence and wisdom.",
-  'To open space for healing without forcing anything.',
-  'To be present with whatever arises — fully and without resistance.',
-];
+const INTENTION_ANCHORS: Record<'en' | 'pt' | 'es', string[]> = {
+  en: [
+    'To anchor my awareness completely into the present moment.',
+    'To release what no longer serves me with each exhale.',
+    'To meet myself with compassion and without judgment.',
+    'To return to the stillness that is always present beneath thought.',
+    'To breathe life into the version of myself I am becoming.',
+    'To let my nervous system know it is safe.',
+    'To transmute restless energy into focused clarity.',
+    'To practice showing up — one breath at a time.',
+    'To feel, rather than think, my way through this moment.',
+    "To honor my body's intelligence and wisdom.",
+    'To open space for healing without forcing anything.',
+    'To be present with whatever arises — fully and without resistance.',
+  ],
+  pt: [
+    'Para ancorar minha consciência por completo no momento presente.',
+    'Para soltar, a cada expiração, o que já não me serve.',
+    'Para me encontrar com compaixão e sem julgamento.',
+    'Para voltar à quietude que sempre existe por baixo dos pensamentos.',
+    'Para dar vida à versão de mim que estou me tornando.',
+    'Para mostrar ao meu sistema nervoso que está seguro.',
+    'Para transformar a energia inquieta em clareza e foco.',
+    'Para praticar estar presente — uma respiração de cada vez.',
+    'Para sentir, em vez de pensar, o meu caminho neste momento.',
+    'Para honrar a inteligência e a sabedoria do meu corpo.',
+    'Para abrir espaço para a cura sem forçar nada.',
+    'Para estar presente com tudo o que surgir — por inteiro e sem resistência.',
+  ],
+  es: [
+    'Para anclar mi conciencia por completo en el momento presente.',
+    'Para soltar, con cada exhalación, lo que ya no me sirve.',
+    'Para encontrarme conmigo con compasión y sin juicio.',
+    'Para volver a la quietud que siempre existe bajo el pensamiento.',
+    'Para dar vida a la versión de mí que estoy llegando a ser.',
+    'Para hacerle saber a mi sistema nervioso que está a salvo.',
+    'Para transformar la energía inquieta en claridad y enfoque.',
+    'Para practicar estar presente — una respiración a la vez.',
+    'Para sentir, en lugar de pensar, mi camino en este momento.',
+    'Para honrar la inteligencia y la sabiduría de mi cuerpo.',
+    'Para abrir espacio a la sanación sin forzar nada.',
+    'Para estar presente con todo lo que surja — por completo y sin resistencia.',
+  ],
+};
 
 function fmtTime(s: number) {
   const m = Math.floor(s / 60);
@@ -64,7 +94,7 @@ const SAFETY_KEY = 'breathwork_safety_ack_v1';
 const safetyAcknowledged = () => { try { return localStorage.getItem(SAFETY_KEY) === '1'; } catch { return false; } };
 
 export default function SessionScreen({ initialTech, onBack, gratitude, goalKey }: Props) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const x = useX();
   const xRef = useRef(x);
   useEffect(() => { xRef.current = x; }, [x]);
@@ -671,10 +701,11 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
   }, []);
 
   const handleInspireMe = useCallback(() => {
-    const next = (inspireIdx + 1) % INTENTION_ANCHORS.length;
+    const list = INTENTION_ANCHORS[lang] ?? INTENTION_ANCHORS.en;
+    const next = (inspireIdx + 1) % list.length;
     setInspireIdx(next);
-    setIntention(INTENTION_ANCHORS[next]);
-  }, [inspireIdx]);
+    setIntention(list[next]);
+  }, [inspireIdx, lang]);
 
   const activateTech = useCallback((t: string) => {
     if (running) stopSession();

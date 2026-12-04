@@ -20,6 +20,7 @@ import WeeklySummary from './WeeklySummary';
 import BackupPanel from './BackupPanel';
 import ReminderPanel from './ReminderPanel';
 import CoachPanel from './CoachPanel';
+import { INTENSE_TECHS, levelOf } from '../data/safety';
 import { useX } from '../i18n/extra';
 import { useSessionStorage, addJournal, calcStreak, loadSessions } from '../hooks/useSessionStorage';
 import { generateShareCard, shareCard } from '../hooks/useShareCard';
@@ -56,7 +57,6 @@ function fmtTime(s: number) {
   return m > 0 ? m + ':' + String(sc).padStart(2, '0') : String(sc);
 }
 
-const INTENSE_TECHS = ['wimhof', 'tummo', 'kapalabhati', 'bhastrika', 'rebirthing', 'transformational', 'kumbhaka', 'murcha', 'reversebreathing'];
 const SAFETY_KEY = 'breathwork_safety_ack_v1';
 const safetyAcknowledged = () => { try { return localStorage.getItem(SAFETY_KEY) === '1'; } catch { return false; } };
 
@@ -818,6 +818,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
             </div>
           )}
 
+          {isIdle && <div className={`level-chip level-${levelOf(tech)}`}>{x.level[levelOf(tech)]}</div>}
           {isIdle && INTENSE_TECHS.includes(tech) && (
             <div className="safety-banner">⚠ {x.safety.banner}</div>
           )}

@@ -7,9 +7,11 @@ import { TABS, TECH_LABELS } from '../data/techniques';
 import { useFavorites } from '../hooks/useFavorites';
 import { usePresets } from '../hooks/usePresets';
 import { useX } from '../i18n/extra';
+import { levelOf } from '../data/safety';
 import './GoalScreen.css';
 
-const DAILY_TECH_IDS = TABS.map(t => t.id).filter(id => id !== 'custom');
+// Technique of the day always comes from the gentle, beginner-safe pool.
+const DAILY_TECH_IDS = TABS.map(t => t.id).filter(id => id !== 'custom' && levelOf(id) === 'gentle');
 function getTechOfTheDay(): string {
   const dayIndex = Math.floor(Date.now() / 86400000) % DAILY_TECH_IDS.length;
   return DAILY_TECH_IDS[dayIndex];

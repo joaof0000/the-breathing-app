@@ -38,6 +38,7 @@ const en = {
     ack: 'I understand, begin',
     banner: 'Intense technique. Sit or lie down, never in water or while driving.',
   },
+  level: { gentle: 'Beginner-friendly', intermediate: 'Intermediate', advanced: 'Advanced' },
   reminder: {
     title: 'Daily reminder',
     sub: 'A gentle nudge to breathe at the time you choose.',
@@ -145,6 +146,7 @@ const pt: Extra = {
     ack: 'Percebi, começar',
     banner: 'Técnica intensa. Senta-te ou deita-te, nunca na água nem a conduzir.',
   },
+  level: { gentle: 'Para iniciantes', intermediate: 'Intermédio', advanced: 'Avançado' },
   reminder: {
     title: 'Lembrete diário',
     sub: 'Um aviso suave para respirar à hora que escolheres.',
@@ -250,6 +252,7 @@ const es: Extra = {
     ack: 'Entendido, empezar',
     banner: 'Técnica intensa. Siéntate o acuéstate, nunca en el agua ni conduciendo.',
   },
+  level: { gentle: 'Para principiantes', intermediate: 'Intermedio', advanced: 'Avanzado' },
   reminder: {
     title: 'Recordatorio diario',
     sub: 'Un aviso suave para respirar a la hora que elijas.',

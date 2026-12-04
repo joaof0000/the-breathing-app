@@ -86,3 +86,21 @@ body {
 #root {
   min-height: 100dvh;
 }
+
+/* ── Accessibility ───────────────────────────────────────────────────────── */
+/* Text can be selected/copied everywhere except on controls. */
+body { user-select: text; -webkit-user-select: text; }
+button, .lang-toggle, .ring-actions { user-select: none; -webkit-user-select: none; }
+
+/* Always-visible keyboard focus. */
+:focus-visible { outline: 2px solid var(--gold, #e5a93c); outline-offset: 2px; }
+
+/* Comfortable touch targets for the small controls. */
+.dur-btn, .settings-toggle, .fav-card-remove, .learn-card-x { min-height: 44px; min-width: 44px; }
+
+/* Respect "reduce motion": calm the decoration, keep the breathing ring working. */
+@media (prefers-reduced-motion: reduce) {
+  .grain, .glow, .sacred-geo, [class*="belly-tide"], .totd-card, .learn-card {
+    animation: none !important; transition: none !important;
+  }
+}

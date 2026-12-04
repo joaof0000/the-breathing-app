@@ -2,6 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { GOAL_BUTTONS, GOALS } from '../data/goals';
 import GoalIcon from './GoalIcon';
 import TechIcon from './TechIcon';
+import { useLang as useLangPT } from '../i18n/LangContext';
+import { PAGE_TEXT } from '../i18n/pageText';
 import { useLang } from '../i18n/LangContext';
 import { matchIntentionToGoal, timeOfDayGreeting, saveProfile, deleteProfile } from '../hooks/useProfile';
 import { TABS, TECH_LABELS } from '../data/techniques';
@@ -30,6 +32,8 @@ interface Props {
   onLearnMore?: () => void;
   onReset?: () => void;
   onExplore: (query?: string) => void;
+  onCoach?: () => void;
+  onSettings?: () => void;
 }
 
 
@@ -55,7 +59,7 @@ const TECH_COLORS: Record<string, string> = {
   custom:           'rgba(200,180,100,0.16)',
 };
 
-export default function GoalScreen({ onSelectTech, name, intention, lastMatchedGoal, onBack, lastTech, onProfileUpdate, onLearnMore, onReset, onExplore }: Props) {
+export default function GoalScreen({ onSelectTech, name, intention, lastMatchedGoal, onBack, lastTech, onProfileUpdate, onLearnMore, onReset, onExplore, onCoach, onSettings }: Props) {
   const xAll = useX();
   const x = xAll.learn;
   const [learnHidden, setLearnHidden] = useState(() => { try { return localStorage.getItem('breathwork_learn_dismissed') === '1'; } catch { return false; } });
@@ -82,6 +86,7 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
   const todaysTechIcon = <TechIcon name={todaysTech} size={30} />;
 
   const goal    = activePicker ? GOALS[activePicker] : null;
+  const { lang: pageLang } = useLangPT();
   const goalBtn = activePicker ? GOAL_BUTTONS.find(b => b.key === activePicker) : null;
 
   const goalLabels = t.goals as Record<string, { label: string; sub: string }>;
@@ -314,6 +319,12 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
           )}
           {onLearnMore && (
             <button className="p1-learn" onClick={onLearnMore}>{x.how}</button>
+          )}
+          {onCoach && (
+            <button className="p1-learn" onClick={onCoach}>{PAGE_TEXT[pageLang].coachLink}</button>
+          )}
+          {onSettings && (
+            <button className="p1-learn" onClick={onSettings}>{PAGE_TEXT[pageLang].settingsLink}</button>
           )}
         </div>
 

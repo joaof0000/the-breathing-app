@@ -59,7 +59,7 @@ const en = {
     opts: { calm: 'Calm', sleep: 'Sleep', focus: 'Focus', energy: 'Energy', learn: 'Learn', explore: 'Just explore' },
   },
   snd: {
-    title: 'Sound & feel', voice: 'Voice', tones: 'Tones', ambient: 'Ambient', haptics: 'Haptics',
+    title: 'Sound & feel', voice: 'Voice', tones: 'Tones', ambient: 'Ambient / tones', haptics: 'Haptics',
     eyes: 'Eyes-closed mode', eyesHint: 'Dims the screen while you breathe. Tap it to show Pause and Stop.',
     contrast: 'High contrast', addIntention: '+ Add an intention', hideIntention: 'Hide intention',
   },
@@ -191,7 +191,7 @@ const pt: Extra = {
     opts: { calm: 'Calma', sleep: 'Sono', focus: 'Foco', energy: 'Energia', learn: 'Aprender', explore: 'Só explorar' },
   },
   snd: {
-    title: 'Som e sensação', voice: 'Voz', tones: 'Tons', ambient: 'Ambiente', haptics: 'Vibração',
+    title: 'Som e sensação', voice: 'Voz', tones: 'Tons', ambient: 'Ambiente / tons', haptics: 'Vibração',
     eyes: 'Modo olhos fechados', eyesHint: 'Escurece o ecrã enquanto respiras. Toca nele para ver Pausa e Parar.',
     contrast: 'Alto contraste', addIntention: '+ Adicionar intenção', hideIntention: 'Esconder intenção',
   },
@@ -321,7 +321,7 @@ const es: Extra = {
     opts: { calm: 'Calma', sleep: 'Sueño', focus: 'Enfoque', energy: 'Energía', learn: 'Aprender', explore: 'Solo explorar' },
   },
   snd: {
-    title: 'Sonido y sensación', voice: 'Voz', tones: 'Tonos', ambient: 'Ambiente', haptics: 'Vibración',
+    title: 'Sonido y sensación', voice: 'Voz', tones: 'Tonos', ambient: 'Ambiente / tonos', haptics: 'Vibración',
     eyes: 'Modo ojos cerrados', eyesHint: 'Oscurece la pantalla mientras respiras. Tócala para ver Pausa y Detener.',
     contrast: 'Alto contraste', addIntention: '+ Añadir intención', hideIntention: 'Ocultar intención',
   },

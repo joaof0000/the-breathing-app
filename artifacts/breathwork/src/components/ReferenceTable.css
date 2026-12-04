@@ -70,3 +70,4 @@
   margin-top: 0.6rem;
   text-align: center;
 }
+.ref-sit { display: flex; align-items: center; gap: 8px; } .ref-sit .goal-svg { flex: none; }

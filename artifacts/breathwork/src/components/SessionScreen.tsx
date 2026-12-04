@@ -18,8 +18,6 @@ import {
   startSessionService, stopSessionService,
 } from '../lib/native';
 import WeeklySummary from './WeeklySummary';
-import BackupPanel from './BackupPanel';
-import ReminderPanel from './ReminderPanel';
 import CoachPanel from './CoachPanel';
 import { INTENSE_TECHS, levelOf } from '../data/safety';
 import { metaOf } from '../data/techMeta';
@@ -28,6 +26,7 @@ import { useX } from '../i18n/extra';
 import { useSessionStorage, addJournal, calcStreak, loadSessions } from '../hooks/useSessionStorage';
 import { generateShareCard, shareCard } from '../hooks/useShareCard';
 import { useWakeLock } from '../hooks/useWakeLock';
+import GoalIcon from './GoalIcon';
 import { useLang } from '../i18n/LangContext';
 import type { Translations } from '../i18n/lang';
 import './SessionScreen.css';
@@ -158,10 +157,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
   useEffect(() => { volRef.current = volume; }, [volume]);
 
   const getVolume = useCallback(() => volRef.current / 100, []);
-  const [tonesOn, setTonesOn] = useState(() => { try { return localStorage.getItem('breathwork_tones_v1') !== '0'; } catch { return true; } });
-  const tonesRef = useRef(tonesOn);
-  useEffect(() => { tonesRef.current = tonesOn; try { localStorage.setItem('breathwork_tones_v1', tonesOn ? '1' : '0'); } catch { /* */ } }, [tonesOn]);
-  const getToneVolume = useCallback(() => (tonesRef.current ? volRef.current / 100 : 0), []);
+  const getToneVolume = useCallback(() => volRef.current / 100, []);
   const [eyesClosed, setEyesClosed] = useState(() => { try { return localStorage.getItem('breathwork_eyes_v1') === '1'; } catch { return false; } });
   useEffect(() => { try { localStorage.setItem('breathwork_eyes_v1', eyesClosed ? '1' : '0'); } catch { /* */ } }, [eyesClosed]);
   const [eyesPeek, setEyesPeek] = useState(false);
@@ -988,7 +984,6 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
             <div className="snd-title">{x.snd.title}</div>
             <div className="snd-chips" role="group" aria-label={x.snd.title}>
               <button className={`snd-chip${voiceCues.enabled ? ' on' : ''}`} aria-pressed={voiceCues.enabled} onClick={() => voiceCues.setEnabled(!voiceCues.enabled)}>🗣 {x.snd.voice}</button>
-              <button className={`snd-chip${tonesOn ? ' on' : ''}`} aria-pressed={tonesOn} onClick={() => setTonesOn(v => !v)}>🔔 {x.snd.tones}</button>
               <button className={`snd-chip${bgAudio.enabled ? ' on' : ''}`} aria-pressed={bgAudio.enabled}  onClick={toggleBackgroundAudio}>🌿 {x.snd.ambient}</button>
               <button className={`snd-chip${haptics ? ' on' : ''}`} aria-pressed={haptics} onClick={() => { const v = !haptics; setHaptics(v); setHapticsEnabled(v); if (v) haptic('inhale'); }}>📳 {x.snd.haptics}</button>
             </div>
@@ -1044,7 +1039,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
                         
                         title={label}
                       >
-                        {s.emoji}
+                        <GoalIcon name={s.id} size={26} fallback={s.emoji} />
                       </button>
                     );
                   })}
@@ -1058,7 +1053,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
                         
                         title={label}
                       >
-                        <span className="bg-sound-emoji">{s.emoji}</span>
+                        <span className="bg-sound-emoji"><GoalIcon name={'f' + s.id} size={22} fallback={s.emoji} /></span>
                         <span className="bg-sound-hz">{s.hz}</span>
                       </button>
                     );
@@ -1183,9 +1178,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
           <Heatmap refreshKey={refreshKey} />
           <WeeklySummary refreshKey={refreshKey} />
           <HistoryPanel refreshKey={refreshKey} onRefresh={() => setRefreshKey(k => k + 1)} />
-          <BackupPanel />
           <CoachPanel refreshKey={refreshKey} onStartTech={t2 => { activateTech(t2); window.scrollTo({ top: 0 }); }} />
-          <ReminderPanel />
           <ReferenceTable onActivateTech={activateTech} />
           </>)}
         </div>

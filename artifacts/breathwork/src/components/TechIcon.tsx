@@ -120,6 +120,13 @@ const T: Record<string, ReactNode> = {
       <path d="M10 12q14-8 28 0" opacity=".5" />
     </>
   ),
+  sitali: (
+    <>
+      <path d="M8 30c4-10 12-14 16-14s12 4 16 14" opacity=".5" />
+      <path d="M18 26c0 6 3 10 6 10s6-4 6-10" />
+      <path d="M24 8v8M20 11l4 5 4-5" className="ti-up" />
+    </>
+  ),
   custom: (
     <path d="M24 5l4 13 13 4-13 4-4 13-4-13-13-4 13-4z" className="gi-fill gi-twinkle" />
   ),

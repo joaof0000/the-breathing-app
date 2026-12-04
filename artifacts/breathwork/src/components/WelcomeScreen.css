@@ -116,3 +116,11 @@
 .welcome-btn:active {
   background: rgba(229,169,60,0.18);
 }
+
+.welcome-q { margin: 18px 0 8px; font-size: 13px; color: var(--dim); }
+.welcome-prefs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
+.welcome-pref {
+  min-height: 40px; padding: 0 16px; border-radius: 999px; background: transparent; cursor: pointer;
+  border: 1px solid var(--bdr); color: var(--dim); font: inherit; font-size: 13px;
+}
+.welcome-pref.on { background: var(--gold); border-color: var(--gold); color: var(--bg); font-weight: 600; }

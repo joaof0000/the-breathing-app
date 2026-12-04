@@ -1014,3 +1014,50 @@
   border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 13px; cursor: pointer; opacity: .85;
 }
 .skip-intro:hover { opacity: 1; }
+
+/* ── Simpler home: one primary action, four goals, explore ── */
+.home-primary {
+  margin: 18px auto 8px; max-width: 420px; padding: 18px 20px 20px; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(229,169,60,.14), rgba(229,169,60,.04));
+  border: 1px solid var(--gold);
+}
+.home-primary-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.home-primary-name { font-family: 'Cormorant Garamond', serif; font-size: 30px; color: var(--text); margin: 4px 0 14px; }
+.home-primary-btn {
+  width: 100%; min-height: 52px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--gold); color: var(--bg); font: inherit; font-weight: 600; font-size: 15px; letter-spacing: .08em; text-transform: uppercase;
+}
+.p1-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 10px; }
+.home-section-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); margin: 18px 0 10px; text-align: left; }
+.goal-grid--quick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-bottom: .8rem; }
+.goal-grid--quick .goal-btn { min-width: 0; padding-left: .5rem; padding-right: .5rem; }
+.home-more {
+  margin: 12px auto 4px; min-height: 44px; padding: 0 16px; background: none; border: 0; cursor: pointer;
+  color: var(--gold); font: inherit; font-size: 14px;
+}
+.home-search { display: flex; gap: 8px; }
+.home-search-input {
+  flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border-radius: 12px; box-sizing: border-box;
+  background: var(--card); border: 1px solid var(--bdr); color: var(--text); font: inherit; font-size: 15px;
+  user-select: text; -webkit-user-select: text;
+}
+.home-search-btn {
+  min-height: 48px; padding: 0 18px; border-radius: 12px; cursor: pointer;
+  background: transparent; border: 1px solid var(--gold); color: var(--gold); font: inherit; font-size: 14px;
+}
+.home-search + .totd-card { margin-top: 12px; }
+.home-note { font-size: 12px; color: var(--faint); line-height: 1.5; margin: 8px 0 0; }
+.picker-prompt + .home-note { text-align: left; margin: 0 0 10px; }
+.pc-name .level-chip { margin: 0 0 0 6px; font-size: 9px; padding: 2px 8px; vertical-align: middle; }
+
+/* Tablets and desktops: two calm columns instead of one long scroll */
+@media (min-width: 900px) {
+  .p1-wrap { max-width: 980px; }
+  .p1-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
+  .p1-col { min-width: 0; }
+}
+
+/* Visual system: cards get one medium radius, pills only for chips/buttons; glow reserved for the primary action */
+.goal-btn { border-radius: 18px; }
+.goal-btn:hover, .goal-btn:focus-visible { box-shadow: none; }
+.totd-card, .learn-card, .fav-strip { border-radius: 16px; }

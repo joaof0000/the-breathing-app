@@ -95,3 +95,44 @@
   .gi-ecg, .gi-stem { stroke-dashoffset: 0 !important; }
   .gi-leaf, .gi-mend { opacity: 1; }
 }
+
+/* ---- technique icons ---- */
+.ti-spin-slow { animation: ti-spin 14s linear infinite; }
+.ti-spin { animation: ti-spin 8s linear infinite; }
+@keyframes ti-spin { to { transform: rotate(360deg); } }
+.ti-wind { stroke-dasharray: 40 60; animation: ti-wind 2s ease-in-out infinite; }
+.ti-w2 { animation-delay: .3s; } .ti-w3 { animation-delay: .6s; }
+@keyframes ti-wind { 0% { stroke-dashoffset: 40; opacity: 0; } 30% { opacity: 1; } 100% { stroke-dashoffset: -60; opacity: 0; } }
+.ti-zap { animation: ti-zap 1s ease-in-out infinite; }
+@keyframes ti-zap { 0%,100% { transform: scale(.9); fill-opacity: .15; } 30% { transform: scale(1.1); fill-opacity: .7; } 60% { transform: scale(.95); } }
+.ti-trace { stroke-dasharray: 25 75; animation: ti-trace 4s linear infinite; }
+@keyframes ti-trace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+.ti-drop { animation: ti-drop 3s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes ti-drop { 0%,100% { transform: translateY(-3px) scale(.95); } 55% { transform: translateY(2px) scale(1.04,.96); } }
+.ti-ripple { opacity: 0; animation: ti-ripple 3s ease-out infinite; }
+.ti-r2 { animation-delay: .6s; }
+@keyframes ti-ripple { 0%,40% { opacity: 0; transform: scale(.3); } 55% { opacity: .8; } 100% { opacity: 0; transform: scale(1.7); } }
+.ti-slide { animation: ti-slide 6s ease-in-out infinite; }
+@keyframes ti-slide { 0%,100% { transform: translateX(-14px); } 50% { transform: translateX(14px); } }
+.ti-wing { fill: currentColor; fill-opacity: .25; }
+.ti-wl { animation: ti-flap .18s ease-in-out infinite alternate; transform-origin: 100% 100%; }
+.ti-wr { animation: ti-flap .18s ease-in-out infinite alternate-reverse; transform-origin: 0 100%; }
+@keyframes ti-flap { from { transform: scaleY(1) rotate(0); } to { transform: scaleY(.3) rotate(8deg); } }
+.ti-hum { opacity: .8; animation: gi-halo 1.4s ease-in-out infinite; }
+.ti-petal { fill: currentColor; fill-opacity: .12; animation: ti-bloom 4.5s ease-in-out infinite; transform-origin: 50% 100%; }
+.ti-pl { transform-origin: 100% 100%; } .ti-pr { transform-origin: 0 100%; }
+@keyframes ti-bloom { 0%,100% { transform: scale(.7); opacity: .5; } 50% { transform: scale(1.05); opacity: 1; } }
+.ti-up { animation: ti-up 2.2s ease-in-out infinite; }
+@keyframes ti-up { 0%,100% { transform: translateY(3px); opacity: .5; } 50% { transform: translateY(-3px); opacity: 1; } }
+.ti-nl { animation: ti-alt 5s ease-in-out infinite; }
+.ti-nr { animation: ti-alt 5s ease-in-out infinite 2.5s; }
+@keyframes ti-alt { 0%,100% { fill-opacity: .1; transform: scale(.8); } 25%,45% { fill-opacity: .7; transform: scale(1.15); } 70% { fill-opacity: .1; transform: scale(.8); } }
+.ti-expand { animation: ti-expand 6s ease-in-out infinite; }
+@keyframes ti-expand { 0%,100% { transform: scale(.55); } 50% { transform: scale(1); } }
+.ti-sway { animation: gi-sway 4s ease-in-out infinite; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) { .ti-trace, .ti-wind { stroke-dasharray: none; } }
+.gi-bulb { fill: currentColor; fill-opacity: .1; animation: gi-lamp 3s ease-in-out infinite; }
+@keyframes gi-lamp { 0%,100% { fill-opacity: .08; } 50% { fill-opacity: .5; } }
+.gi-needle { animation: gi-needle 5s ease-in-out infinite; }
+@keyframes gi-needle { 0%,100% { transform: rotate(-25deg); } 30% { transform: rotate(30deg); } 55% { transform: rotate(-8deg); } 80% { transform: rotate(12deg); } }
+.welcome-pref .goal-svg, .lib-chip .goal-svg { display: inline-block; vertical-align: -5px; }

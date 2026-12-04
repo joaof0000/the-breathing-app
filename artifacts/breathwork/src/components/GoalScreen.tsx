@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { GOAL_BUTTONS, GOALS } from '../data/goals';
 import GoalIcon from './GoalIcon';
+import TechIcon from './TechIcon';
 import { useLang } from '../i18n/LangContext';
 import { matchIntentionToGoal, timeOfDayGreeting, saveProfile, deleteProfile } from '../hooks/useProfile';
 import { TABS, TECH_LABELS } from '../data/techniques';
@@ -31,29 +32,6 @@ interface Props {
   onExplore: (query?: string) => void;
 }
 
-const TECH_ICONS: Record<string, string> = {
-  wimhof:           '❄',
-  bhastrika:        '💨',
-  kapalabhati:      '⚡',
-  box:              '◻',
-  physiosigh:       '💧',
-  '478':            '🌊',
-  bhramari:         '🐝',
-  coherent:         '〰',
-  surya:            '☀',
-  chandra:          '🌙',
-  tummo:            '🔥',
-  hamsah:           '☯',
-  ninepurification: '🪷',
-  blink:            '👁',
-  transmutation:    '↑',
-  rebirthing:       '∞',
-  transformational: '🌀',
-  nadi:             '◑',
-  custom:           '✦',
-  '55':             '〜',
-  '777':            '🌿',
-};
 
 const TECH_COLORS: Record<string, string> = {
   wimhof:           'rgba(100,180,255,0.18)',
@@ -101,7 +79,7 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
   const [exploreQuery, setExploreQuery] = useState('');
   const todaysTech = getTechOfTheDay();
   const todaysTechName = TECH_LABELS[todaysTech] ?? todaysTech;
-  const todaysTechIcon = TECH_ICONS[todaysTech] ?? '·';
+  const todaysTechIcon = <TechIcon name={todaysTech} size={30} />;
 
   const goal    = activePicker ? GOALS[activePicker] : null;
   const goalBtn = activePicker ? GOAL_BUTTONS.find(b => b.key === activePicker) : null;
@@ -261,7 +239,7 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
             <div className="fav-strip-label">❤ Favourites</div>
             <div className="fav-strip-cards">
               {favorites.map(techId => {
-                const icon  = TECH_ICONS[techId]  || '·';
+                const icon  = <TechIcon name={techId} size={26} />;
                 const color = TECH_COLORS[techId] || 'rgba(229,169,60,0.12)';
                 const techName = TECH_LABELS[techId] ?? techId;
                 return (
@@ -298,7 +276,7 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
                     aria-label={`Start ${p.name}`}
                   >
                     <span className="fav-card-icon" style={{ background: TECH_COLORS[p.tech] || 'rgba(229,169,60,0.12)' }}>
-                      {TECH_ICONS[p.tech] || '·'}
+                      <TechIcon name={p.tech} size={26} />
                     </span>
                     <span className="fav-card-name">{p.name}</span>
                     <span className="fav-card-dur">{p.dur}m</span>
@@ -360,7 +338,7 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
             <p className="home-note">{xAll.lib.why}</p>
             <div className="picker-choices">
               {[...goal.choices].sort((a, b) => byLevel(a.tech, b.tech)).map(c => {
-                const icon  = TECH_ICONS[c.tech]  || '·';
+                const icon  = <TechIcon name={c.tech} size={26} />;
                 const color = TECH_COLORS[c.tech] || 'rgba(229,169,60,0.12)';
                 const infoEntry = (t.info as Record<string, { title: string }>)[c.tech];
                 const techName = infoEntry?.title ?? c.name;

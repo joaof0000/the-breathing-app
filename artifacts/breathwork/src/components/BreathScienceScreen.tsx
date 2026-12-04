@@ -1,6 +1,7 @@
 import type { Lang } from '../i18n/lang';
 import { useX } from '../i18n/extra';
 import { useLang } from '../i18n/LangContext';
+import GoalIcon from './GoalIcon';
 import './BreathScienceScreen.css';
 
 interface Reason {
@@ -66,6 +67,7 @@ const SOURCES: ({ name: string; url: string } | null)[] = [
   { name: 'Balban et al., 2023', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947/' },
   { name: 'StatPearls', url: 'https://www.ncbi.nlm.nih.gov/books/NBK482414/' },
 ];
+const REASON_ICONS = ['trauma', 'focus', 'calm', 'health', 'performance', 'sleep', 'recovery', 'energy', 'spiritual', 'transmute'];
 const SRC_WORD: Record<Lang, string> = { en: 'Source', pt: 'Fonte', es: 'Fuente' };
 
 const CONTENT: Record<Lang, Content> = {
@@ -433,7 +435,7 @@ export default function BreathScienceScreen({ onBack, onContinue, onSkip }: Prop
             {c.reasons.map((r, i) => (
               <div className="bsci-reason" key={i}>
                 <div className="bsci-reason-header">
-                  <span className="bsci-reason-icon">{r.icon}</span>
+                  <span className="bsci-reason-icon"><GoalIcon name={REASON_ICONS[i]} size={36} fallback={r.icon} /></span>
                   <div>
                     <div className="bsci-reason-num">0{i + 1}</div>
                     <div className="bsci-reason-title">{r.title}</div>

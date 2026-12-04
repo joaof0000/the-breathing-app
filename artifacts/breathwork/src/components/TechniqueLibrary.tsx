@@ -3,6 +3,7 @@ import { TECH_LABELS } from '../data/techniques';
 import { levelOf, type Level } from '../data/safety';
 import { LIBRARY_TECHS, byLevel, goalsOf, metaOf, type Style } from '../data/techMeta';
 import { GOAL_BUTTONS } from '../data/goals';
+import GoalIcon from './GoalIcon';
 import { useFavorites } from '../hooks/useFavorites';
 import { loadSessions } from '../hooks/useSessionStorage';
 import { useLang } from '../i18n/LangContext';
@@ -135,7 +136,7 @@ export default function TechniqueLibrary({ onStart, onClose, mode = 'page', init
           <button className={`lib-chip${goal === 'all' ? ' on' : ''}`} onClick={() => setGoal('all')}>{L.all}</button>
           {GOAL_BUTTONS.map(g => (
             <button key={g.key} className={`lib-chip${goal === g.key ? ' on' : ''}`} onClick={() => setGoal(g.key)}>
-              {goalLabels[g.key]?.label ?? g.label}
+              <GoalIcon name={g.key} size={18} fallback={g.icon} /> {goalLabels[g.key]?.label ?? g.label}
             </button>
           ))}
         </div>

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { GOAL_BUTTONS, GOALS } from '../data/goals';
+import GoalIcon from './GoalIcon';
 import { useLang } from '../i18n/LangContext';
 import { matchIntentionToGoal, timeOfDayGreeting, saveProfile, deleteProfile } from '../hooks/useProfile';
 import { TABS, TECH_LABELS } from '../data/techniques';
@@ -200,7 +201,7 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
                     onClick={() => setActivePicker(btn.key)}
                     aria-pressed={highlightKey === btn.key}
                   >
-                    <span className="goal-icon">{btn.icon}</span>
+                    <span className="goal-icon"><GoalIcon name={btn.key} size={44} fallback={btn.icon} /></span>
                     <span className="goal-label">{gl.label}</span>
                     <span className="goal-sub">{gl.sub}</span>
                     {highlightKey === btn.key && (
@@ -221,7 +222,7 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
                   const gl = goalLabels[btn.key] ?? { label: btn.label, sub: btn.sub };
                   return (
                     <button key={btn.key} className="goal-btn" onClick={() => setActivePicker(btn.key)}>
-                      <span className="goal-icon">{btn.icon}</span>
+                      <span className="goal-icon"><GoalIcon name={btn.key} size={44} fallback={btn.icon} /></span>
                       <span className="goal-label">{gl.label}</span>
                       <span className="goal-sub">{gl.sub}</span>
                     </button>
@@ -346,7 +347,7 @@ export default function GoalScreen({ onSelectTech, name, intention, lastMatchedG
           onClick={e => { if (e.target === e.currentTarget) setActivePicker(null); }}
         >
           <div className="picker-header-visual" onClick={() => setActivePicker(null)}>
-            <div className="phv-icon">{goalBtn?.icon}</div>
+            <div className="phv-icon"><GoalIcon name={goalBtn?.key ?? ""} size={84} fallback={goalBtn?.icon} /></div>
             <div className="phv-label">
               {(goalLabels[activePicker]?.label ?? goal.label).replace(/^[^\w]*/, '').replace(/\s*—.*$/, '')}
             </div>

@@ -170,6 +170,45 @@ ICONS.explore = (
   </>
 );
 
+ICONS.rain = (
+  <>
+    <path d="M14 26a7 7 0 0 1 1-13.9A9 9 0 0 1 32 14a6 6 0 0 1 1 12z" />
+    <path d="M16 32v4M24 32v6M32 32v4" className="gi-drop gi-d1" />
+    <path d="M20 36v4M28 36v4" className="gi-drop gi-d2" />
+  </>
+);
+ICONS.ocean = ICONS.calm;
+ICONS.wind = (
+  <>
+    <path d="M6 18h24a6 6 0 1 0-6-6" className="ti-wind ti-w1" pathLength={100} />
+    <path d="M6 28h32a6 6 0 1 1-6 6" className="ti-wind ti-w2" pathLength={100} />
+  </>
+);
+ICONS.f528 = <path d="M24 5l4 13 13 4-13 4-4 13-4-13-13-4 13-4z" className="gi-fill gi-twinkle" />;
+ICONS.f432 = (
+  <>
+    <path d="M6 24q6-12 12 0t12 0 12 0" className="ti-trace" pathLength={100} />
+    <path d="M6 24q6-12 12 0t12 0 12 0" opacity=".3" />
+  </>
+);
+ICONS.f174 = (
+  <>
+    <path d="M4 40l13-22 7 11 6-8 14 19z" />
+    <circle cx="36" cy="12" r="4" className="gi-fill gi-halo-fill" />
+  </>
+);
+ICONS.f396 = <g className="gi-flame"><path d="M24 6c7 8 11 14 11 20a11 11 0 0 1-22 0c0-6 4-9 6-13 2 3 4 3 5 0 0-2 0-5 0-7z" className="gi-fill" /></g>;
+ICONS.f639 = (
+  <g className="gi-beat"><path d="M24 40S7 29 7 18a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 11-17 22-17 22z" className="gi-fill" /></g>
+);
+ICONS.f741 = (
+  <>
+    <path d="M14 10h20l8 10-18 22L6 20z" />
+    <path d="M6 20h36M18 10l6 10 6-10M24 42l-6-22M24 42l6-22" opacity=".6" />
+    <path d="M38 4v6M35 7h6" className="gi-twinkle" />
+  </>
+);
+
 export default function GoalIcon({ name, size = 40, fallback }: { name: string; size?: number; fallback?: string }) {
   const art = ICONS[name];
   if (!art) return <span aria-hidden="true">{fallback ?? '·'}</span>;

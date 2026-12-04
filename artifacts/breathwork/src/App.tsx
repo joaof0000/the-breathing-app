@@ -4,6 +4,8 @@ import { useTheme } from 'next-themes';
 import GoalScreen from './components/GoalScreen';
 import SessionScreen from './components/SessionScreen';
 import SacredGeometry from './components/SacredGeometry';
+import CoachPage from './components/CoachPage';
+import SettingsPage from './components/SettingsPage';
 import WelcomeScreen from './components/WelcomeScreen';
 import ErrorBoundary from './components/ErrorBoundary';
 import ToastHost from './components/ToastHost';
@@ -46,7 +48,7 @@ function LangToggle() {
   );
 }
 
-type Page = 'welcome' | 'belly' | 'science' | 'goal' | 'session' | 'library';
+type Page = 'welcome' | 'belly' | 'science' | 'goal' | 'session' | 'library' | 'coach' | 'settings';
 
 function AppInner() {
   const [page, setPage] = useState<Page>(() => {
@@ -106,6 +108,8 @@ function AppInner() {
         case 'science': setPage(scienceFromRef.current); break;
         case 'belly':   setPage('goal'); break;
         case 'library': setPage('goal'); break;
+        case 'coach':   setPage('goal'); break;
+        case 'settings': setPage('goal'); break;
         case 'welcome': void CapApp.exitApp(); break;
         default:        void CapApp.exitApp();
       }
@@ -143,6 +147,10 @@ function AppInner() {
           onClose={() => setPage('goal')}
           onStart={tech => handleSelectTech(tech)}
         />
+      ) : page === 'coach' ? (
+        <CoachPage onClose={() => setPage('goal')} onStartTech={tech => handleSelectTech(tech)} />
+      ) : page === 'settings' ? (
+        <SettingsPage onClose={() => setPage('goal')} />
       ) : page === 'goal' ? (
         <GoalScreen
           onSelectTech={handleSelectTech}
@@ -155,6 +163,8 @@ function AppInner() {
           onLearnMore={() => { setScienceFrom('goal'); setPage('belly'); }}
           onReset={handleReset}
           onExplore={q => { setLibQuery(q ?? ''); setPage('library'); }}
+          onCoach={() => setPage('coach')}
+          onSettings={() => setPage('settings')}
         />
       ) : (
         <SessionScreen

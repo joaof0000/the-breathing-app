@@ -136,3 +136,7 @@
 .gi-needle { animation: gi-needle 5s ease-in-out infinite; }
 @keyframes gi-needle { 0%,100% { transform: rotate(-25deg); } 30% { transform: rotate(30deg); } 55% { transform: rotate(-8deg); } 80% { transform: rotate(12deg); } }
 .welcome-pref .goal-svg, .lib-chip .goal-svg { display: inline-block; vertical-align: -5px; }
+.gi-drop { opacity: 0; animation: gi-rain 1.4s linear infinite; }
+.gi-d2 { animation-delay: .7s; }
+@keyframes gi-rain { 0% { opacity: 0; transform: translateY(-6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(8px); } }
+.gi-halo-fill { animation: gi-lamp 3s ease-in-out infinite; }

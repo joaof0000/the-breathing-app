@@ -40,7 +40,7 @@ What is sent: anonymous statistics (technique, minutes, mood, time of day) and y
 
 ## Handoff
 
-Current state, where everything lives, and what is still open: see [docs/HANDOFF.md](docs/HANDOFF.md). Ideas and backlog: [ROADMAP.md](ROADMAP.md).
+Current state, where everything lives, and what is still open: see [docs/HANDOFF.md](docs/HANDOFF.md). Ideas and backlog: [ROADMAP.md](ROADMAP.md). Moving to another AI assistant: paste [docs/AI_STARTER_PROMPT.md](docs/AI_STARTER_PROMPT.md).
 
 ## Notes
 

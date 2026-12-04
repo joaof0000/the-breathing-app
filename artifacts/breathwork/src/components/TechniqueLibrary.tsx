@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TECH_LABELS } from '../data/techniques';
+import { TECH_LABELS, YT_LINKS } from '../data/techniques';
+import { STYLE_DESC, LEVEL_DESC, LIB_TEXT } from '../i18n/libDesc';
 import { levelOf, type Level } from '../data/safety';
 import { LIBRARY_TECHS, byLevel, goalsOf, metaOf, type Style } from '../data/techMeta';
 import { GOAL_BUTTONS } from '../data/goals';
@@ -24,8 +25,12 @@ const LEVELS: Level[] = ['gentle', 'intermediate', 'advanced'];
 const STYLES: Style[] = ['slow', 'paced', 'humming', 'nostril', 'cooling', 'vigorous', 'retention'];
 
 export default function TechniqueLibrary({ onStart, onClose, mode = 'page', initialQuery = '', currentTech }: Props) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const x = useX();
+  const LT = LIB_TEXT[lang];
+  const [open, setOpen] = useState<string[]>([]);
+  const info = t.info as Record<string, { intro: string[]; note?: string } | undefined>;
+  const clean = (v: string) => v.replace(/\*\*/g, '');
   const L = x.lib;
   const { favorites, toggleFavorite } = useFavorites();
   const [query, setQuery] = useState(initialQuery);
@@ -85,7 +90,25 @@ export default function TechniqueLibrary({ onStart, onClose, mode = 'page', init
             <span className={`level-chip level-${lv}`}>{x.level[lv]}</span>
           </div>
           <div className="lib-card-meta">{L.styles[m.style]} · {L.origins[m.origin]}</div>
-          <div className="lib-card-ev">{L.evidence[m.evidence]}</div>
+          {info[id]?.intro?.[0] && (
+            <p className={`lib-card-desc${open.includes(id) ? ' open' : ''}`}>{clean(info[id]!.intro[0])}</p>
+          )}
+          <div className="lib-card-links">
+            {(info[id]?.intro?.length ?? 0) > 1 || info[id]?.note ? (
+              <button className="lib-link" onClick={() => setOpen(o => o.includes(id) ? o.filter(i => i !== id) : [...o, id])}>
+                {open.includes(id) ? LT.less : LT.more} {open.includes(id) ? '▲' : '▼'}
+              </button>
+            ) : null}
+            {YT_LINKS[id] && (
+              <a className="lib-link" href={YT_LINKS[id]} target="_blank" rel="noopener noreferrer">▶ {LT.watch}</a>
+            )}
+          </div>
+          {open.includes(id) && (
+            <div className="lib-card-more">
+              {info[id]?.intro?.slice(1).map((p, i) => <p key={i}>{clean(p)}</p>)}
+              {info[id]?.note && <p className="lib-card-note">{clean(info[id]!.note!)}</p>}
+            </div>
+          )}
         </div>
         <div className="lib-card-actions">
           <button
@@ -141,6 +164,7 @@ export default function TechniqueLibrary({ onStart, onClose, mode = 'page', init
           ))}
         </div>
       </div>
+      {goal !== 'all' && <p className="lib-cat-desc">{goalLabels[goal]?.sub}</p>}
       <div className="lib-filter">
         <div className="lib-label">{L.level}</div>
         <div className="lib-chips" role="group" aria-label={L.level}>
@@ -149,6 +173,7 @@ export default function TechniqueLibrary({ onStart, onClose, mode = 'page', init
             <button key={lv} className={`lib-chip${level === lv ? ' on' : ''}`} onClick={() => setLevel(lv)}>{x.level[lv]}</button>
           ))}
         </div>
+        {level !== 'all' && <p className="lib-cat-desc">{LEVEL_DESC[lang][level]}</p>}
       </div>
       <div className="lib-filter">
         <div className="lib-label">{L.style}</div>
@@ -158,6 +183,7 @@ export default function TechniqueLibrary({ onStart, onClose, mode = 'page', init
             <button key={s} className={`lib-chip${style === s ? ' on' : ''}`} onClick={() => setStyle(s)}>{L.styles[s]}</button>
           ))}
         </div>
+        {style !== 'all' && <p className="lib-cat-desc">{STYLE_DESC[lang][style]}</p>}
       </div>
 
       <div className="lib-count" aria-live="polite">{matches.length} {L.count}</div>

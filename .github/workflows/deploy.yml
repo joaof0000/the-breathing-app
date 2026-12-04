@@ -15,10 +15,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Build and deploy are separate jobs (GitHub's recommended layout): the deploy job only starts
+  # once the uploaded site is fully registered, which avoids "No artifacts named github-pages were found".
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -53,6 +52,14 @@ jobs:
         with:
           path: artifacts/breathwork/dist/public
 
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

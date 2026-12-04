@@ -1,4 +1,4 @@
-/* The flower of light: a slow heartbeat behind every screen.
+/* The flower of light: a very slow, very faint swell behind every screen.
    Brightness (--glow, 0..1) grows with practice: long sessions, streaks, daily use. */
 .sacred-geo {
   position: fixed;
@@ -10,30 +10,26 @@
   z-index: 0;
   fill: none;
   stroke: #E5A93C;
-  stroke-width: 0.22;
-  --lo: calc(0.07 + 0.16 * var(--glow, 0));
-  --hi: calc(0.16 + 0.34 * var(--glow, 0));
+  stroke-width: 0.2;
+  --lo: calc(0.025 + 0.11 * var(--glow, 0));
+  --hi: calc(0.04 + 0.17 * var(--glow, 0));
   opacity: var(--lo);
   transform: translate(-50%, -50%);
-  filter: drop-shadow(0 0 calc(1px + 3px * var(--glow, 0)) rgba(229,169,60, calc(0.35 + 0.5 * var(--glow, 0))));
-  animation: geo-heart 4.4s ease-in-out infinite;
-  will-change: opacity, transform;
+  filter: drop-shadow(0 0 calc(0.5px + 2px * var(--glow, 0)) rgba(229,169,60, calc(0.2 + 0.4 * var(--glow, 0))));
+  animation: geo-swell 14s ease-in-out infinite;
+  will-change: opacity;
 }
 
-/* lub-dub: a gentle double beat, then a long soft release */
-@keyframes geo-heart {
-  0%   { opacity: var(--lo); transform: translate(-50%, -50%) scale(0.96); }
-  14%  { opacity: var(--hi); transform: translate(-50%, -50%) scale(1.03); }
-  28%  { opacity: var(--lo); transform: translate(-50%, -50%) scale(0.99); }
-  42%  { opacity: calc((var(--lo) + var(--hi)) / 1.6); transform: translate(-50%, -50%) scale(1.05); }
-  100% { opacity: var(--lo); transform: translate(-50%, -50%) scale(0.96); }
+@keyframes geo-swell {
+  0%, 100% { opacity: var(--lo); }
+  50%      { opacity: var(--hi); }
 }
 
-/* During a session the flower follows your breath instead of the heartbeat */
+/* During a session the flower follows your breath instead */
 body.session-running .sacred-geo {
   animation: none;
-  opacity: calc(var(--lo) + (var(--hi) - var(--lo)) * var(--breath, 0.5) + 0.06);
-  transform: translate(-50%, -50%) scale(calc(0.84 + 0.26 * var(--breath, 0.5)));
-  stroke-width: 0.28;
-  transition: opacity 0.35s linear, transform 0.35s linear;
+  opacity: calc(var(--lo) + (var(--hi) - var(--lo)) * var(--breath, 0.5) + 0.03);
+  transform: translate(-50%, -50%) scale(calc(0.94 + 0.1 * var(--breath, 0.5)));
+  stroke-width: 0.22;
+  transition: opacity 0.5s linear, transform 0.5s linear;
 }

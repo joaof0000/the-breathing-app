@@ -59,3 +59,13 @@
   .lib--page { max-width: 960px; }
   .lib--page .lib-list { grid-template-columns: 1fr 1fr; }
 }
+
+.lib-card-desc { font-size: 13px; line-height: 1.45; color: var(--dim); margin: 6px 0 0;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.lib-card-desc.open { -webkit-line-clamp: unset; display: block; }
+.lib-card-links { display: flex; gap: 14px; margin-top: 6px; flex-wrap: wrap; }
+.lib-link { background: none; border: 0; padding: 6px 0; min-height: 32px; color: var(--gold); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.lib-card-more p { font-size: 13px; line-height: 1.5; color: var(--dim); margin: 6px 0 0; }
+.lib-card-note { font-style: italic; }
+.lib-cat-desc { font-size: 13px; line-height: 1.45; color: var(--dim); margin: 8px 2px 0; }
+.lib-card { align-items: flex-start; }

@@ -5,6 +5,9 @@ import { levelOf, type Level } from '../data/safety';
 import { LIBRARY_TECHS, byLevel, goalsOf, metaOf, type Style } from '../data/techMeta';
 import { GOAL_BUTTONS } from '../data/goals';
 import GoalIcon from './GoalIcon';
+import { InfoContent } from './InfoDrawer';
+import type { InfoEntry } from '../i18n/lang';
+import '../components/InfoDrawer.css';
 import { useFavorites } from '../hooks/useFavorites';
 import { loadSessions } from '../hooks/useSessionStorage';
 import { useLang } from '../i18n/LangContext';
@@ -90,11 +93,11 @@ export default function TechniqueLibrary({ onStart, onClose, mode = 'page', init
             <span className={`level-chip level-${lv}`}>{x.level[lv]}</span>
           </div>
           <div className="lib-card-meta">{L.styles[m.style]} · {L.origins[m.origin]}</div>
-          {info[id]?.intro?.[0] && (
+          {info[id]?.intro?.[0] && !open.includes(id) && (
             <p className={`lib-card-desc${open.includes(id) ? ' open' : ''}`}>{clean(info[id]!.intro[0])}</p>
           )}
           <div className="lib-card-links">
-            {(info[id]?.intro?.length ?? 0) > 1 || info[id]?.note ? (
+            {info[id] ? (
               <button className="lib-link" onClick={() => setOpen(o => o.includes(id) ? o.filter(i => i !== id) : [...o, id])}>
                 {open.includes(id) ? LT.less : LT.more} {open.includes(id) ? '▲' : '▼'}
               </button>
@@ -103,12 +106,6 @@ export default function TechniqueLibrary({ onStart, onClose, mode = 'page', init
               <a className="lib-link" href={YT_LINKS[id]} target="_blank" rel="noopener noreferrer">▶ {LT.watch}</a>
             )}
           </div>
-          {open.includes(id) && (
-            <div className="lib-card-more">
-              {info[id]?.intro?.slice(1).map((p, i) => <p key={i}>{clean(p)}</p>)}
-              {info[id]?.note && <p className="lib-card-note">{clean(info[id]!.note!)}</p>}
-            </div>
-          )}
         </div>
         <div className="lib-card-actions">
           <button
@@ -119,6 +116,13 @@ export default function TechniqueLibrary({ onStart, onClose, mode = 'page', init
           >{fav ? '♥' : '♡'}</button>
           <button className="lib-start" onClick={() => onStart(id)}>{L.start}</button>
         </div>
+        {open.includes(id) && info[id] && (
+            <div className="info-drawer open lib-card-more">
+              <div className="info-body">
+                <InfoContent entry={info[id] as unknown as InfoEntry} tech={id} ytHref={YT_LINKS[id]} />
+              </div>
+            </div>
+          )}
       </li>
     );
   };

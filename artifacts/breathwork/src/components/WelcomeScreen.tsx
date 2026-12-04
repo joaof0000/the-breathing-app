@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { saveProfile, loadProfile } from '../hooks/useProfile';
 import { useLang } from '../i18n/LangContext';
 import { useX } from '../i18n/extra';
+import GoalIcon from './GoalIcon';
 import './WelcomeScreen.css';
 
 interface Props {
@@ -68,7 +69,7 @@ export default function WelcomeScreen({ onContinue }: Props) {
           <div className="welcome-prefs" role="group" aria-label={hx.welcomeQ}>
             {PREFS.map(k => (
               <button key={k} type="button" className={`welcome-pref${pref === k ? ' on' : ''}`} aria-pressed={pref === k}
-                onClick={() => setPref(pref === k ? '' : k)}>{hx.opts[k]}</button>
+                onClick={() => setPref(pref === k ? '' : k)}><GoalIcon name={k} size={20} /> {hx.opts[k]}</button>
             ))}
           </div>
           <button className="welcome-btn" onClick={handleBegin}>

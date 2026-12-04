@@ -47,7 +47,6 @@ const ICONS: Record<string, ReactNode> = {
         <g className="gi-wave gi-wave-b"><path d="M-24 29q6-6 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0" opacity=".75" /></g>
         <g className="gi-wave gi-wave-c"><path d="M-24 38q6-6 12 0t12 0 12 0 12 0 12 0 12 0 12 0 12 0" opacity=".5" /></g>
       </g>
-      <circle cx="33" cy="14" r="3" className="gi-fill gi-bob" />
     </>
   ),
   // Crescent moon, twinkling stars, floating Zs
@@ -156,6 +155,20 @@ const ICONS: Record<string, ReactNode> = {
     </>
   ),
 };
+
+ICONS.learn = (
+  <>
+    <path d="M24 8a11 11 0 0 0-6 20c1 1 1.5 2 1.5 4h9c0-2 .5-3 1.5-4A11 11 0 0 0 24 8z" className="gi-bulb" />
+    <path d="M20 37h8M21 41h6" />
+    <path d="M24 2v2M8 12l2 1.5M40 12l-2 1.5" className="gi-rays" />
+  </>
+);
+ICONS.explore = (
+  <>
+    <circle cx="24" cy="24" r="18" />
+    <g className="gi-needle"><path d="M24 10l5 14-5 14-5-14z" className="gi-fill" /></g>
+  </>
+);
 
 export default function GoalIcon({ name, size = 40, fallback }: { name: string; size?: number; fallback?: string }) {
   const art = ICONS[name];

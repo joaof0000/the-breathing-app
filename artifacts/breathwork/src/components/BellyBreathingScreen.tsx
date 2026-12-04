@@ -101,29 +101,6 @@ export default function BellyBreathingScreen({ onContinue, onSkip }: Props) {
         <h2 className="belly-title">{c.title}</h2>
         <p className="belly-sub">{c.sub}</p>
 
-        <div className="belly-diagram belly-diagram-organic" role="img" aria-label={c.legend}>
-          <div className="belly-tide-visual" aria-hidden="true">
-            <span className="belly-tide-glow belly-tide-glow-one" />
-            <span className="belly-tide-glow belly-tide-glow-two" />
-            <span className="belly-tide-ripple belly-tide-ripple-one" />
-            <span className="belly-tide-ripple belly-tide-ripple-two" />
-            <span className="belly-tide-ripple belly-tide-ripple-three" />
-            <span className="belly-tide-orbit belly-tide-orbit-one" />
-            <span className="belly-tide-orbit belly-tide-orbit-two" />
-            <span className="belly-tide-spark belly-tide-spark-one" />
-            <span className="belly-tide-spark belly-tide-spark-two" />
-            <span className="belly-tide-core">
-              <span className="belly-tide-core-light" />
-              <span className="belly-diag-phase belly-diag-inhale">{c.svgInhale}</span>
-              <span className="belly-diag-phase belly-diag-exhale">{c.svgExhale}</span>
-            </span>
-          </div>
-          <div className="belly-diag-legend" aria-hidden="true">
-            <span className="belly-diag-dot bd-gold" />
-            <span className="belly-diag-legend-text">{c.legend}</span>
-          </div>
-        </div>
-
         <div className="belly-steps">
           <div className="belly-step">
             <span className="belly-step-num">1</span>

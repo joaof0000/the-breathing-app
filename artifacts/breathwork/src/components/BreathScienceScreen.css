@@ -561,3 +561,6 @@
   .bsci-motion-cycle { font-size: 0.52rem; }
   .bsci-video-card { padding: 12px 14px; gap: 12px; }
 }
+
+.bsci-src { display: inline-block; margin-top: 8px; font-size: 12px; color: inherit; opacity: 0.7; text-decoration: underline; }
+.bsci-src:hover { opacity: 1; }

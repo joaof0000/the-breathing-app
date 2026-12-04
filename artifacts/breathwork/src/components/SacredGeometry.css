@@ -19,3 +19,13 @@
   0%, 100% { opacity: 0.035; }
   50%       { opacity: 0.048; }
 }
+
+/* During a session the flower of light brightens and breathes with you */
+body.session-running .sacred-geo {
+  animation: none;
+  opacity: calc(0.10 + 0.22 * var(--breath, 0.5));
+  transform: translate(-50%, -50%) scale(calc(0.82 + 0.28 * var(--breath, 0.5)));
+  stroke-width: 0.25;
+  transition: opacity 0.35s linear, transform 0.35s linear;
+  filter: drop-shadow(0 0 1.5px rgba(229,169,60,0.6));
+}

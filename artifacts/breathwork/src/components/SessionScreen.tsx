@@ -6,6 +6,7 @@ import Tracker from './Tracker';
 import Heatmap from './Heatmap';
 import HistoryPanel from './HistoryPanel';
 import ReferenceTable from './ReferenceTable';
+import { createPortal } from 'react-dom';
 import { TABS, NOSTRIL_TECHS, PUMP_TECHS, YT_LINKS, YT_LABELS, REC_DURATION, TECH_LABELS, getPhases } from '../data/techniques';
 import { useAudio } from '../hooks/useAudio';
 import { useSessionMusic } from '../hooks/useSessionMusic';
@@ -150,15 +151,18 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
   const [intentionOpen, setIntentionOpen] = useState(false);
   const audio = useAudio(getToneVolume);
   const music = useSessionMusic(goalKey ?? null);
+  const musicOn = !!goalKey && music.enabled;
   const bgAudio = useBackgroundAudio(getVolume);
   const voiceCues = useVoiceCues(getVolume);
   const [haptics, setHaptics] = useState(hapticsEnabled);
   const { record } = useSessionStorage();
   useWakeLock(running);
 
+  // Music and ambient sound never play together: when ambient is switched on, music goes off (and vice versa).
   useEffect(() => {
-    if (music.enabled && bgAudio.enabled) bgAudio.setEnabled(false);
-  }, [music.enabled, bgAudio.enabled]);
+    if (musicOn && bgAudio.enabled) music.setEnabled(false);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bgAudio.enabled]);
 
   const runningRef = useRef(false);
   const rafRef = useRef<number | null>(null);
@@ -600,6 +604,16 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
     bgAudio.setEnabled(next);
     if (next && music.enabled) music.setEnabled(false);
   }, [bgAudio, music]);
+  // Switching ambient on in the middle of a session starts it right away.
+  useEffect(() => {
+    if (running && bgAudio.enabled && !paused) bgAudio.play();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bgAudio.enabled]);
+  // Picking a sound or category turns ambient on (and music off).
+  const pickBg = useCallback((fn: () => void) => {
+    fn();
+    if (!bgAudio.enabled) { bgAudio.setEnabled(true); if (music.enabled) music.setEnabled(false); }
+  }, [bgAudio, music]);
 
   const handleWimHofStop = useCallback(() => {
     if (whStopRetRef.current) { whStopRetRef.current(); whStopRetRef.current = null; }
@@ -757,7 +771,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
         </div>
       )}
 
-      {running && eyesClosed && tech !== 'wimhof' && !journalMode && (
+      {running && eyesClosed && tech !== 'wimhof' && !journalMode && createPortal(
         <div className="eyes-overlay" onClick={() => setEyesPeek(true)} role="button" tabIndex={0}
           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setEyesPeek(true); }}
           aria-label={x.snd.eyesHint}>
@@ -769,7 +783,8 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
               <button className="eyes-btn eyes-btn-stop" onClick={() => { setEyesPeek(false); stopSession(); }}>{t.ring.stop}</button>
             </div>
           )}
-        </div>
+        </div>,
+        document.body,
       )}
 
       <div className="page2-scroll">
@@ -800,13 +815,14 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
             </div>
           )}
 
-          {libOpen && (
+          {libOpen && createPortal(
             <TechniqueLibrary
               mode="sheet"
               currentTech={tech}
               onClose={() => setLibOpen(false)}
               onStart={id => { setLibOpen(false); activateTech(id); }}
-            />
+            />,
+            document.body,
           )}
 
           {isIdle && !intentionOpen && !intention && (
@@ -942,7 +958,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
             <div className="snd-chips" role="group" aria-label={x.snd.title}>
               <button className={`snd-chip${voiceCues.enabled ? ' on' : ''}`} aria-pressed={voiceCues.enabled} onClick={() => voiceCues.setEnabled(!voiceCues.enabled)}>🗣 {x.snd.voice}</button>
               <button className={`snd-chip${tonesOn ? ' on' : ''}`} aria-pressed={tonesOn} onClick={() => setTonesOn(v => !v)}>🔔 {x.snd.tones}</button>
-              <button className={`snd-chip${bgAudio.enabled ? ' on' : ''}`} aria-pressed={bgAudio.enabled} disabled={music.enabled} onClick={toggleBackgroundAudio}>🌿 {x.snd.ambient}</button>
+              <button className={`snd-chip${bgAudio.enabled ? ' on' : ''}`} aria-pressed={bgAudio.enabled}  onClick={toggleBackgroundAudio}>🌿 {x.snd.ambient}</button>
               <button className={`snd-chip${haptics ? ' on' : ''}`} aria-pressed={haptics} onClick={() => { const v = !haptics; setHaptics(v); setHapticsEnabled(v); if (v) haptic('inhale'); }}>📳 {x.snd.haptics}</button>
             </div>
             <div className="snd-chips">
@@ -960,28 +976,28 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
               <div className="opt-row opt-bg-audio-row">
                 <span className="opt-label opt-bg-audio-label">{'\u2728'} {t.session.bgAudio}</span>
                 <button
-                  className={`music-toggle ${bgAudio.enabled ? 'music-on' : 'music-off'}${music.enabled ? ' audio-source-locked' : ''}`}
+                  className={`music-toggle ${bgAudio.enabled ? 'music-on' : 'music-off'}`}
                   onClick={toggleBackgroundAudio}
-                  disabled={music.enabled}
-                  title={music.enabled ? 'Turn off music before enabling background audio' : bgAudio.enabled ? 'Mute background audio' : 'Unmute background audio'}
+                  
+                  title={bgAudio.enabled ? 'Mute background audio' : 'Unmute background audio'}
                 >
                   {bgAudio.enabled ? '🔊' : '🔇'}
                 </button>
               </div>
               <div className="audio-choice-hint">{t.session.bgAudioChoiceHint}</div>
-              <div className={`opt-bg-audio-body${bgAudio.enabled ? '' : ' bg-audio-dim'}${music.enabled ? ' audio-source-locked' : ''}`}>
+              <div className={`opt-bg-audio-body${bgAudio.enabled ? '' : ' bg-audio-dim'}`}>
                 <div className="opt-row bg-cat-row">
                   <button
                     className={`bg-cat-btn ${bgAudio.category === 'nature' ? 'bg-cat-on' : ''}`}
-                    onClick={() => bgAudio.setCategory('nature')}
-                    disabled={music.enabled}
+                    onClick={() => pickBg(() => bgAudio.setCategory('nature'))}
+                    
                   >
                     {t.session.nature}
                   </button>
                   <button
                     className={`bg-cat-btn ${bgAudio.category === 'frequencies' ? 'bg-cat-on' : ''}`}
-                    onClick={() => bgAudio.setCategory('frequencies')}
-                    disabled={music.enabled}
+                    onClick={() => pickBg(() => bgAudio.setCategory('frequencies'))}
+                    
                   >
                     {t.session.frequencies}
                   </button>
@@ -993,8 +1009,8 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
                       <button
                         key={s.id}
                         className={`bg-sound-btn ${bgAudio.sound === s.id ? 'bg-sound-on' : ''}`}
-                        onClick={() => bgAudio.setSound(s.id)}
-                        disabled={music.enabled}
+                        onClick={() => pickBg(() => bgAudio.setSound(s.id))}
+                        
                         title={label}
                       >
                         {s.emoji}
@@ -1007,8 +1023,8 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
                       <button
                         key={s.id}
                         className={`bg-sound-btn ${bgAudio.sound === s.id ? 'bg-sound-on' : ''}`}
-                        onClick={() => bgAudio.setSound(s.id)}
-                        disabled={music.enabled}
+                        onClick={() => pickBg(() => bgAudio.setSound(s.id))}
+                        
                         title={label}
                       >
                         <span className="bg-sound-emoji">{s.emoji}</span>
@@ -1024,7 +1040,7 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
                     value={bgAudio.volume}
                     className="vol-slider bg-vol-slider"
                     onChange={e => bgAudio.setVolume(+e.target.value)}
-                    disabled={music.enabled}
+                    
                   />
                   <span className="vol-val">{bgAudio.volume}%</span>
                 </div>
@@ -1089,22 +1105,22 @@ export default function SessionScreen({ initialTech, onBack, gratitude, goalKey 
                 <div className="opt-row opt-music-row">
                   <span className="opt-label opt-music-label">♪ {t.session.music}</span>
                   <button
-                    className={`music-toggle ${music.enabled ? 'music-on' : 'music-off'}${bgAudio.enabled ? ' audio-source-locked' : ''}`}
+                    className={`music-toggle ${music.enabled ? 'music-on' : 'music-off'}`}
                     onClick={toggleMusic}
-                    disabled={bgAudio.enabled}
-                    title={bgAudio.enabled ? 'Turn off background audio before enabling music' : music.enabled ? 'Mute music' : 'Unmute music'}
+                    
+                    title={music.enabled ? 'Mute music' : 'Unmute music'}
                   >
                     {music.enabled ? '🔊' : '🔇'}
                   </button>
                 </div>
-                <div className={`opt-row opt-music-vol-row${music.enabled ? '' : ' music-vol-dim'}${bgAudio.enabled ? ' audio-source-locked' : ''}`}>
+                <div className={`opt-row opt-music-vol-row${music.enabled ? '' : ' music-vol-dim'}`}>
                   <span className="opt-label opt-music-vol-label">{t.session.musicVol}</span>
                   <input
                     type="range" min={0} max={100}
                     value={music.musicVolume}
                     className="vol-slider music-vol-slider"
                     onChange={e => music.setMusicVolume(+e.target.value)}
-                    disabled={bgAudio.enabled}
+                    
                   />
                   <span className="vol-val">{music.musicVolume}%</span>
                 </div>

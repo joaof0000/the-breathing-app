@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useX } from '../i18n/extra';
 import { useLang } from '../i18n/LangContext';
 import './BreathRing.css';
@@ -32,6 +33,19 @@ interface Props {
 }
 
 const CIRC = 2 * Math.PI * 95;
+
+/** How "full of air" the breath is right now, 0 (empty) to 1 (full). Drives the circle and the flower. */
+function breathLevel(phaseClass: string, phaseName: string, fill: number): number {
+  const f = Math.min(1, Math.max(0, fill));
+  const n = phaseName.toLowerCase();
+  if (phaseClass === 'p-fire') return 0.55 + 0.3 * (f < 0.5 ? f * 2 : (1 - f) * 2); // quick pumps
+  if (n.startsWith('inhale') || n.includes('inhale') || phaseClass === 'p-inhale') return f;
+  if (n.startsWith('exhale') || n.includes('exhale') || phaseClass === 'p-exhale') return 1 - f;
+  if (phaseClass === 'p-hold') return 1;     // holding in, full
+  if (phaseClass === 'p-hold2') return 0;    // holding out, empty
+  if (phaseClass === 'p-ret') return 0.1;    // retention after exhale
+  return 0.5;
+}
 
 const MOOD_EMOJIS = ['😔', '😐', '🙂', '😊', '🌟'];
 
@@ -71,9 +85,22 @@ export default function BreathRing({
   const isIdle = !running && !showWimHofPrompt && !showJournal;
 
   const displayPhase = phases[phaseName] ?? phaseName;
+  const active = running || !!showWimHofPrompt;
+  const breath = active ? breathLevel(phaseClass, phaseName, fill) : 0.5;
+
+  // Share the breath with the background flower so it pulses with you.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--breath', String(breath));
+  }, [breath]);
+  useEffect(() => () => { document.documentElement.style.removeProperty('--breath'); }, []);
 
   return (
-    <div className={`ring-wrap ${phaseClass}${isIdle ? ' ring-idle' : ''}`}>
+    <div
+      className={`ring-wrap ${phaseClass}${isIdle ? ' ring-idle' : ''}${active ? ' ring-running' : ''}`}
+      style={{ ['--breath' as string]: breath }}
+    >
+      <div className="breath-orb" aria-hidden="true" />
       <svg className="ring-svg" viewBox="0 0 220 220">
         <circle cx="110" cy="110" r="95" className="ring-track" />
         <circle
@@ -81,7 +108,7 @@ export default function BreathRing({
           className="ring-fill"
           strokeDasharray={CIRC}
           strokeDashoffset={offset}
-          style={{ transition: fill === 0 ? 'none' : 'stroke-dashoffset 0.5s linear' }}
+          style={{ transition: fill === 0 ? 'none' : 'stroke-dashoffset 0.5s linear', opacity: fill < 0.03 ? 0 : 1 }}
         />
       </svg>
 

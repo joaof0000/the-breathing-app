@@ -10,12 +10,13 @@
   max-width: 520px;
   margin: 0 auto;
   padding: 1.8rem 1.4rem 2.8rem;
-  animation: pageEnter 0.6s ease forwards;
+  animation: pageEnter 0.6s ease;
 }
 
+/* Ends without any transform, so fixed overlays (library sheet, running circle) position against the screen */
 @keyframes pageEnter {
   from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  to   { opacity: 1; }
 }
 
 h1 {
@@ -800,3 +801,9 @@ html[data-contrast] .phase-name, html[data-contrast] .countdown { text-shadow: n
 .tech-head-text { flex: 1 1 100%; }
 .tech-head .change-tech { margin-left: 0; }
 .tech-head .tech-info-btn { margin-left: auto; }
+
+/* Computers and tablets: use the space instead of a narrow phone column */
+@media (min-width: 900px) {
+  .wrap { max-width: 880px; padding-left: 2rem; padding-right: 2rem; }
+  .ring-wrap:not(.ring-running) { width: 340px; height: 340px; }
+}

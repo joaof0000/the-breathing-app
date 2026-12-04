@@ -428,3 +428,71 @@
 .ring-actions { display: flex; gap: 0.5rem; align-items: center; justify-content: center; flex-wrap: wrap; }
 .ring-actions .btn-stop { margin-top: 0.6rem; padding: 0.5rem 1.1rem; }
 .btn-pause { border-color: var(--dim); }
+
+/* ══ Running: a large, see-through breathing circle centred over the flower of light ══ */
+.breath-orb { display: none; }
+.ring-wrap.ring-running {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(88vw, 66vh, 560px);
+  height: min(88vw, 66vh, 560px);
+  margin: 0;
+  transform: translate(-50%, -50%) !important;
+  z-index: 5;
+}
+.ring-running::before, .ring-running::after { display: none; }
+.ring-running .breath-orb {
+  display: block;
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(245,240,232,0.07) 0%,
+    rgba(229,169,60,0.08) 45%,
+    rgba(229,169,60,0.10) 68%,
+    rgba(229,169,60,0.02) 70.5%,
+    transparent 71%);
+  box-shadow: 0 0 60px rgba(229,169,60,0.10) inset;
+  border: 1.5px solid rgba(229,169,60,0.45);
+  transform: scale(calc(0.5 + 0.5 * var(--breath, 0.5)));
+  transition: transform 0.35s linear, border-color 0.8s ease, background 0.8s ease;
+  z-index: 0;
+}
+.ring-running.p-inhale .breath-orb { border-color: rgba(106,158,127,0.7); }
+.ring-running.p-exhale .breath-orb { border-color: rgba(90,170,191,0.7); }
+.ring-running.p-hold   .breath-orb,
+.ring-running.p-hold2  .breath-orb { border-color: rgba(142,122,156,0.7); }
+.ring-running.p-fire   .breath-orb { border-color: rgba(212,102,58,0.7); }
+.ring-running.p-sun    .breath-orb { border-color: rgba(212,133,74,0.7); }
+.ring-running.p-moon   .breath-orb { border-color: rgba(122,143,194,0.7); }
+.ring-running .ring-track { stroke: rgba(245,240,232,0.06); stroke-width: 2; }
+.ring-running .ring-fill { stroke-width: 2.5; }
+.ring-running .r-phase { font-size: clamp(0.95rem, 3.2vmin, 1.3rem); letter-spacing: 0.18em; }
+.ring-running .r-count { font-size: clamp(3rem, 11vmin, 5rem); }
+.ring-running .r-info { max-width: 60%; font-size: 0.85rem; }
+
+/* Running screen: nostril guide sits below the circle */
+body.session-running .nostril-ind {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--sab) + 72px); z-index: 6; margin: 0;
+}
+body.session-running .nostril-hint {
+  position: fixed; left: 0; right: 0; bottom: calc(var(--sab) + 12px); z-index: 6;
+}
+
+/* Before Begin: same see-through look as the running circle, gently pulsing */
+.ring-wrap::before { display: none; }
+.ring-wrap .breath-orb {
+  display: block;
+  position: absolute; inset: 4%; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(245,240,232,0.07) 0%, rgba(229,169,60,0.08) 45%, rgba(229,169,60,0.10) 68%,
+    rgba(229,169,60,0.02) 70.5%, transparent 71%);
+  border: 1.5px solid rgba(229,169,60,0.45);
+  box-shadow: 0 0 60px rgba(229,169,60,0.10) inset;
+  z-index: 0;
+}
+.ring-idle .breath-orb { transform: scale(0.86); }
+.ring-track { stroke-width: 2; }
+.ring-fill { stroke-width: 2.5; }

@@ -1,6 +1,32 @@
+import { useEffect } from 'react';
+import { computeGlow, SESSIONS_CHANGED } from '../lib/glow';
 import './SacredGeometry.css';
 
 export default function SacredGeometry() {
+  // Brightness grows with practice (streak, recent days, recent minutes) and,
+  // during a long session, keeps rising the longer you stay.
+  useEffect(() => {
+    const root = document.documentElement;
+    let base = computeGlow();
+    let sessionStart = 0;
+    const apply = () => {
+      const live = sessionStart ? Math.min((Date.now() - sessionStart) / (30 * 60000), 1) * 0.3 : 0;
+      root.style.setProperty('--glow', String(Math.min(1, base + live * (1 - base))));
+    };
+    const refresh = () => { base = computeGlow(); apply(); };
+    const mo = new MutationObserver(() => {
+      const running = document.body.classList.contains('session-running');
+      if (running && !sessionStart) sessionStart = Date.now();
+      if (!running && sessionStart) { sessionStart = 0; }
+      apply();
+    });
+    mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener(SESSIONS_CHANGED, refresh);
+    const id = window.setInterval(apply, 5000);
+    apply();
+    return () => { mo.disconnect(); window.removeEventListener(SESSIONS_CHANGED, refresh); window.clearInterval(id); };
+  }, []);
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

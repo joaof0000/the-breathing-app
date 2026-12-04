@@ -38,8 +38,9 @@ export function loadSessions(): SessionRecord[] {
 }
 
 export function saveSessions(s: SessionRecord[]) {
-  if (!stOK) { memS = s; return; }
-  try { localStorage.setItem(SK, JSON.stringify(s)); } catch { notify(currentX().errors.storageFull); }
+  if (!stOK) { memS = s; }
+  else { try { localStorage.setItem(SK, JSON.stringify(s)); } catch { notify(currentX().errors.storageFull); } }
+  try { window.dispatchEvent(new Event('breathwork:sessions-changed')); } catch { /* empty */ }
 }
 
 export function loadLastTech(): string | null {

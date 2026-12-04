@@ -53,7 +53,7 @@ export const LEVEL_DESC: Record<Lang, Record<string, string>> = {
 };
 
 export const LIB_TEXT: Record<Lang, { more: string; less: string; watch: string; goalHint: string }> = {
-  en: { more: 'About this', less: 'Hide', watch: 'Watch', goalHint: '' },
-  pt: { more: 'Sobre esta', less: 'Ocultar', watch: 'Ver', goalHint: '' },
-  es: { more: 'Sobre esta', less: 'Ocultar', watch: 'Ver', goalHint: '' },
+  en: { more: 'Full explanation & how to', less: 'Hide', watch: 'Watch', goalHint: '' },
+  pt: { more: 'Explicação completa e como fazer', less: 'Ocultar', watch: 'Ver', goalHint: '' },
+  es: { more: 'Explicación completa y cómo hacerlo', less: 'Ocultar', watch: 'Ver', goalHint: '' },
 };

@@ -56,7 +56,7 @@ function NostrilSequenceDiagram({ tech, labels }: { tech: string; labels: Record
   );
 }
 
-function InfoContent({ entry, tech, ytHref }: { entry: InfoEntry; tech: string; ytHref?: string }) {
+export function InfoContent({ entry, tech, ytHref }: { entry: InfoEntry; tech: string; ytHref?: string }) {
   const { t } = useLang();
 
   return (

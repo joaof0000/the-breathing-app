@@ -69,3 +69,7 @@
 .lib-card-note { font-style: italic; }
 .lib-cat-desc { font-size: 13px; line-height: 1.45; color: var(--dim); margin: 8px 2px 0; }
 .lib-card { align-items: flex-start; }
+.lib-card { flex-wrap: wrap; }
+.lib-card-main { flex: 1 1 60%; min-width: 0; }
+.lib-card-more.info-drawer { flex: 1 0 100%; max-height: none; margin: 4px 0 0; padding: 4px 12px; }
+.lib-card-desc { -webkit-line-clamp: 4; }

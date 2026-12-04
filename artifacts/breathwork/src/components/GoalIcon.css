@@ -1,0 +1,97 @@
+.goal-svg { color: var(--gold, #E5A93C); overflow: visible; display: block; }
+.goal-svg * { transform-box: fill-box; transform-origin: center; }
+.goal-svg .gi-fill { fill: currentColor; fill-opacity: .35; }
+
+/* energy */
+.gi-sunrise { animation: gi-rise 4s ease-in-out infinite; }
+@keyframes gi-rise { 0%,100% { transform: translateY(5px); } 50% { transform: translateY(-3px); } }
+.gi-rays { animation: gi-pulse 2s ease-in-out infinite; }
+@keyframes gi-pulse { 0%,100% { opacity: .45; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
+
+/* focus */
+.gi-contract { animation: gi-contract 2.6s ease-in infinite; }
+@keyframes gi-contract { 0% { transform: scale(1); opacity: .9; } 85%,100% { transform: scale(.15); opacity: 0; } }
+.gi-core { animation: gi-core 2.6s ease-in-out infinite; }
+@keyframes gi-core { 0%,70% { transform: scale(1); } 90% { transform: scale(1.6); } 100% { transform: scale(1); } }
+
+/* blink */
+.gi-blink { animation: gi-blink 3.6s ease-in-out infinite; }
+@keyframes gi-blink { 0%,86%,100% { transform: scaleY(1); } 92% { transform: scaleY(.08); } }
+
+/* calm */
+.gi-wave-a { animation: gi-flow 6s linear infinite; }
+.gi-wave-b { animation: gi-flow 8s linear infinite reverse; }
+.gi-wave-c { animation: gi-flow 10s linear infinite; }
+@keyframes gi-flow { from { transform: translateX(0); } to { transform: translateX(24px); } }
+.gi-bob { animation: gi-bob 4s ease-in-out infinite; }
+@keyframes gi-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+/* sleep */
+.gi-moon { animation: gi-sway 6s ease-in-out infinite; transform-origin: center; }
+@keyframes gi-sway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.gi-twinkle { animation: gi-tw 2.4s ease-in-out infinite; }
+.gi-d2 { animation-delay: 1.1s; }
+@keyframes gi-tw { 0%,100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+.gi-z { font: 700 9px 'Cormorant Garamond', serif; fill: currentColor; stroke: none; opacity: 0; animation: gi-zfloat 4s ease-in infinite; }
+.gi-z2 { animation-delay: 1.6s; font-size: 7px; }
+@keyframes gi-zfloat { 0% { opacity: 0; transform: translate(0,6px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(4px,-10px); } }
+
+/* spiritual */
+.gi-flame { animation: gi-flicker 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes gi-flicker { 0%,100% { transform: scale(1,1) rotate(-1.5deg); } 30% { transform: scale(.94,1.07) rotate(2deg); } 60% { transform: scale(1.04,.96) rotate(-2deg); } }
+.gi-halo { stroke: currentColor; opacity: .25; animation: gi-halo 3.2s ease-in-out infinite; }
+@keyframes gi-halo { 0%,100% { opacity: .1; transform: scale(.85); } 50% { opacity: .4; transform: scale(1.1); } }
+.gi-halo-slow { animation-duration: 6s; }
+
+/* craving: burns down, smoke rises */
+.gi-burnout { animation: gi-burn 4.5s ease-in-out infinite; transform-origin: 50% 100%; }
+@keyframes gi-burn { 0% { transform: scale(1); opacity: 1; } 60% { transform: scale(.25); opacity: .5; } 80%,100% { transform: scale(.05); opacity: 0; } }
+.gi-smoke { opacity: 0; animation: gi-smoke 4.5s ease-out infinite; }
+@keyframes gi-smoke { 0%,55% { opacity: 0; transform: translateY(6px); } 75% { opacity: .8; } 100% { opacity: 0; transform: translateY(-10px); } }
+
+/* anger: lid lifts, steam escapes */
+.gi-lid { animation: gi-lid 1.8s ease-in-out infinite; }
+@keyframes gi-lid { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.gi-steam { opacity: 0; animation: gi-steam 2.4s ease-out infinite; }
+.gi-s2 { animation-delay: .5s; } .gi-s3 { animation-delay: 1s; }
+@keyframes gi-steam { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: .9; } 100% { opacity: 0; transform: translateY(-6px) scaleY(1.3); } }
+
+/* performance: ECG draws */
+.gi-ecg { stroke-dasharray: 100; stroke-dashoffset: 100; animation: gi-ecg 2.4s linear infinite; }
+@keyframes gi-ecg { 0% { stroke-dashoffset: 100; } 70%,100% { stroke-dashoffset: 0; } }
+
+/* health */
+.gi-beat { animation: gi-beat 1.4s ease-in-out infinite; }
+@keyframes gi-beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.12); } 30% { transform: scale(1); } 45% { transform: scale(1.08); } }
+
+/* trauma: ring closes */
+.gi-mend { stroke-dasharray: 100; stroke-dashoffset: 25; animation: gi-mend 4.5s ease-in-out infinite; transform-origin: center; transform: rotate(-90deg); }
+@keyframes gi-mend { 0% { stroke-dashoffset: 40; } 70%,100% { stroke-dashoffset: 0; } }
+
+/* transmute */
+.gi-bub { opacity: 0; animation: gi-bubble 2.6s ease-in infinite; }
+.gi-b2 { animation-delay: .8s; } .gi-b3 { animation-delay: 1.6s; }
+@keyframes gi-bubble { 0% { opacity: 0; transform: translateY(2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px) scale(.6); } }
+.gi-liquid { animation: gi-liq 3s ease-in-out infinite; }
+@keyframes gi-liq { 0%,100% { opacity: .4; } 50% { opacity: 1; } }
+
+/* recovery */
+.gi-stem { stroke-dasharray: 100; stroke-dashoffset: 100; animation: gi-stem 5s ease-out infinite; }
+@keyframes gi-stem { 0% { stroke-dashoffset: 100; } 35%,90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.gi-leaf { fill: currentColor; fill-opacity: .3; opacity: 0; animation: gi-leaf 5s ease-out infinite; }
+.gi-l1 { transform-origin: 100% 100%; } .gi-l2 { transform-origin: 0 100%; animation-delay: .3s; }
+@keyframes gi-leaf { 0%,30% { opacity: 0; transform: scale(.1); } 55%,90% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+
+/* bleak: faint light that grows */
+.gi-spark { animation: gi-grow 5s ease-in-out infinite; }
+@keyframes gi-grow { 0%,100% { transform: scale(.55); opacity: .35; } 55% { transform: scale(1.15); opacity: 1; } }
+
+/* grief: feather drifts */
+.gi-feather { animation: gi-drift 6s ease-in-out infinite; }
+@keyframes gi-drift { 0%,100% { transform: translate(-3px,-4px) rotate(-8deg); } 50% { transform: translate(3px,4px) rotate(10deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-svg *, .goal-svg { animation: none !important; }
+  .gi-ecg, .gi-stem { stroke-dashoffset: 0 !important; }
+  .gi-leaf, .gi-mend { opacity: 1; }
+}
